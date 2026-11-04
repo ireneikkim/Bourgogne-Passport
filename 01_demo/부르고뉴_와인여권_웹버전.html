@@ -342,6 +342,43 @@ svg.map{width:100%;height:auto;display:block}
 .guide .tiles::after{background-size:14px 14px}
 .gdcard .ic{width:40px;height:40px;flex:none}
 .gd-foot .btn{width:100%;min-height:46px}
+/* story mode */
+.gd-body.story{display:flex;flex-direction:column;padding-bottom:12px}
+#gdInfo{flex:1;display:flex;flex-direction:column;min-height:0}
+#gdInfo[hidden]{display:none}
+.st{flex:1;display:flex;flex-direction:column;min-height:0;gap:10px}
+.st-prog{display:flex;gap:4px;flex:none}
+.st-prog button{flex:1;height:5px;border:none;padding:0;border-radius:3px;background:var(--line)}
+.st-prog button.on{background:var(--pinot)}
+.st-scene{position:relative;flex:none;aspect-ratio:3/2;border:2.5px solid var(--ink);border-radius:24px;overflow:hidden;box-shadow:5px 5px 0 var(--ochre);background:#e7dfcc;touch-action:pan-y;animation:stIn .35s ease-out}
+.st-scene svg,.st-scene img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.st-n{position:absolute;left:10px;top:10px;background:rgba(36,30,26,.78);color:var(--limestone);font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
+@keyframes stIn{from{transform:translateX(24px) rotate(1deg);opacity:0}to{transform:none;opacity:1}}
+.st-txt{flex:none;animation:up .35s ease-out}
+.st-txt small{display:block;font-family:var(--display);font-style:italic;font-size:16px;color:var(--pinot);line-height:1.2}
+.st-txt h3{margin:0 0 4px;font-family:var(--ko-serif);font-size:23px;line-height:1.25;text-wrap:balance}
+.st-txt p{margin:0;font-size:14px;line-height:1.6;color:#3d3832}
+.st-ex{font-family:var(--display);font-size:15.5px;color:var(--pinot)}
+.st-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.st-chips span{background:var(--ink);color:var(--ochre);font-size:12px;font-weight:700;border-radius:999px;padding:3px 11px}
+.st-seas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.st-seas button{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:14px;padding:6px 2px;font-weight:700;font-size:13px;min-height:44px;line-height:1.2}
+.st-seas button small{display:block;font-size:10.5px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.st-seas button[aria-pressed="true"]{background:var(--ink);color:var(--ochre)}
+.st-seas button[aria-pressed="true"] small{color:#cfc7b6}
+.st-tips{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.st-tips li{display:flex;gap:10px;align-items:center;font-size:13.5px;line-height:1.45;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px}
+.st-tips .ic{width:30px;height:30px;flex:none}
+.st-nav{flex:none;display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.st-nav .btn{min-height:48px;font-size:15px}
+.wm-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wm-chips::-webkit-scrollbar{display:none}
+.wm-chips button{flex:none}
+@media (min-height:760px){.st-scene{aspect-ratio:4/3}}
+.st-nav{margin-top:auto}
+.st-txt h3{font-size:24px}
+.st-txt p{font-size:14.5px}
+.gd-body{min-height:0}.guide{overflow:hidden}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -1186,95 +1223,163 @@ const STRIPS={
  chalon:[[46.885,4.735],[46.8407,4.7171],[46.78,4.745],[46.71,4.68]],
  macon:[[46.56,4.89],[46.47,4.81],[46.38,4.77],[46.2843,4.7460],[46.24,4.72]]
 };
-let GD={tab:"info",view:"all",k:null,mode:"view",ret:null};
+let GD={tab:"info",view:"all",k:null,mode:"view",ret:null,sl:0,se:"summer",gr:3};
 
-function guideInfoHTML(){
-  const pyr=[["Grand Cru","그랑크뤼","약 1%","#8c2a3a",34],["Premier Cru","프르미에 크뤼","약 10%","#c99418",54],["Village","빌라주 (마을)","약 37%","#357a5b",76],["Régional","레지오날 (부르고뉴)","약 52%","#8a8273",98]];
-  const T=[[6,-1],[8,-1],[12,2],[16,5],[20,9],[24,12],[27,14],[26,14],[22,10],[17,7],[10,3],[6,0]];
-  const y=t=>124-(t+5)*(100/35), bx=i=>30+(i+.5)*(304/12);
-  let chart=`<svg viewBox="0 0 340 150" role="img" aria-label="디종 월별 평균 최고·최저 기온. 1월 최고 6도 최저 영하 1도, 7월 최고 27도 최저 14도.">`;
-  [0,10,20,30].forEach(t=>{chart+=`<line x1="28" x2="336" y1="${y(t)}" y2="${y(t)}" stroke="#cfc7b6" stroke-width="1" ${t?'stroke-dasharray="2 3"':''}/><text class="gd-svgt" x="22" y="${y(t)+3.5}" text-anchor="end" fill="#6c665b">${t}°</text>`;});
-  chart+=`<rect x="${bx(8)-12}" y="10" width="24" height="${y(-5)-10}" rx="6" fill="#ecb52a" opacity=".22"/><text class="gd-svgt" x="${bx(8)}" y="9" text-anchor="middle" font-weight="700" fill="#8a6a10">수확</text>`;
-  T.forEach(([hi,lo],i)=>{chart+=`<rect x="${bx(i)-6}" y="${y(hi)}" width="12" height="${y(lo)-y(hi)}" rx="6" fill="#8c2a3a"/><text class="gd-svgt" x="${bx(i)}" y="${y(hi)-4}" text-anchor="middle" font-size="9" font-weight="700">${hi}</text><text class="gd-svgt" x="${bx(i)}" y="142" text-anchor="middle" fill="#6c665b">${i+1}월</text>`;});
-  chart+=`</svg>`;
-  /* cross-section of the Côte d'Or slope, west (left) to east (right) */
-  const sy=x=>50+(x-70)*78/165;
-  const seg=(a,b,c)=>`<line x1="${a}" y1="${sy(a)}" x2="${b}" y2="${sy(b)}" stroke="${c}" stroke-width="7" stroke-linecap="butt"/>`;
-  let vines="";for(let x=98;x<232;x+=7){vines+=`<line x1="${x}" y1="${sy(x)-1}" x2="${x}" y2="${sy(x)-7}" stroke="#357a5b" stroke-width="1.6" stroke-linecap="round"/>`;}
-  let trees="";[[14,40],[30,38],[46,40],[60,44]].forEach(([x,yy])=>{trees+=`<path d="M${x} ${yy} l-6 0 l6 -14 l6 14 z" fill="#357a5b" stroke="#241e1a" stroke-width="1.2" stroke-linejoin="round"/>`;});
-  const lab=(x,ty,t,c)=>`<line x1="${x}" y1="${sy(x)-8}" x2="${x}" y2="${ty+3}" stroke="${c}" stroke-width="1"/><text class="gd-svgt" x="${x}" y="${ty}" text-anchor="middle" font-weight="700" fill="${c}">${t}</text>`;
-  const section=`<svg viewBox="0 0 340 176" role="img" aria-label="코트 도르 단면도. 서쪽 언덕 위는 숲, 중턱에 그랑크뤼, 그 위아래로 프르미에 크뤼, 아래쪽에 마을 등급, 평지에 레지오날 등급 밭이 있어요.">
-    <circle cx="316" cy="24" r="11" fill="#ecb52a" stroke="#241e1a" stroke-width="1.5"/>
-    <path d="M300 34 L250 64 M296 26 L232 44" stroke="#ecb52a" stroke-width="1.5" stroke-dasharray="3 4"/>
-    <text class="gd-svgt" x="316" y="50" text-anchor="middle" font-size="9" fill="#6c665b">아침 해</text>
-    <path d="M0 44 L70 50 L235 128 L340 134 V176 H0Z" fill="#e7dfcc" stroke="#241e1a" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M0 70 L70 74 L235 146 L340 150" fill="none" stroke="#cfc7b6" stroke-width="1.4" stroke-dasharray="5 4"/>
-    <path d="M0 98 L80 100 L240 162 L340 166" fill="none" stroke="#cfc7b6" stroke-width="1.4" stroke-dasharray="5 4"/>
-    ${trees}
-    ${seg(95,125,"#c99418")}${seg(125,165,"#8c2a3a")}${seg(165,190,"#c99418")}${seg(190,235,"#357a5b")}
-    <line x1="235" y1="128" x2="340" y2="134" stroke="#8a8273" stroke-width="7"/>
-    ${vines}
-    <rect x="236" y="121" width="16" height="7" rx="2" fill="#241e1a"/><text class="gd-svgt" x="244" y="117" text-anchor="middle" font-size="8.5" fill="#241e1a">D974</text>
-    ${lab(145,24,"그랑크뤼","#8c2a3a")}${lab(108,40,"프르미에 크뤼","#a77c12")}${lab(212,72,"마을","#357a5b")}
-    <text class="gd-svgt" x="292" y="124" text-anchor="middle" font-weight="700" fill="#5d574d">레지오날</text>
-    <text class="gd-svgt" x="30" y="16" text-anchor="middle" font-weight="700" fill="#357a5b">숲·오트 코트</text>
-    <text class="gd-svgt" x="40" y="88" text-anchor="middle" font-size="9" fill="#6c665b">석회암</text>
-    <text class="gd-svgt" x="150" y="140" text-anchor="middle" font-size="9" fill="#6c665b">석회암 + 이회토</text>
-    <text class="gd-svgt" x="6" y="170" font-size="9" font-weight="700" fill="#6c665b">서 W</text>
-    <text class="gd-svgt" x="334" y="170" text-anchor="end" font-size="9" font-weight="700" fill="#6c665b">동 E · 손 강 평야</text>
-  </svg>`;
-  return `
-  <p class="gd-lead">부르고뉴(Bourgogne)는 프랑스 동부, 파리에서 남동쪽으로 약 300km 떨어져 있어요. 북쪽 끝 샤블리부터 남쪽 마코네까지 약 200km에 포도밭이 흩어져 있고, 그 심장인 <strong>코트 도르(황금 언덕)</strong>는 디종에서 상트네까지 50km 남짓 이어지는 좁은 언덕이에요.</p>
-  <div class="gd-nums">
-    <div><b>약 3만 ha</b><span>포도밭 면적</span></div>
-    <div><b>84</b><span>AOC (원산지 명칭)</span></div>
-    <div><b>1,247</b><span>클리마 · 이름 붙은 밭</span></div>
-    <div><b>33</b><span>그랑크뤼</span></div>
-  </div>
-  <p class="gd-note">숫자는 부르고뉴 와인 협회(BIVB)·유네스코 공개 자료 기준이며 해마다 조금씩 달라요.</p>
-
-  <div class="gd-sec"><div class="gd-h">부르고뉴는 왜 유명할까</div>
-   <ul class="gd-why">
-    <li>${icon("climats")}<div><b>밭 한 조각마다 이름이 있어요</b><span>돌담과 작은 길로 나뉜 포도밭 구획을 ‘클리마(Climat)’라고 해요. 바로 옆 밭인데도 맛이 달라서, 2015년 유네스코 세계유산이 됐어요.</span></div></li>
-    <li>${icon("monk")}<div><b>천 년 동안 쌓은 수도사의 기록</b><span>중세 클뤼니·시토 수도회 수도사들이 밭을 나누고 맛을 기록했어요. 클로 드 부조의 돌담이 그 흔적이에요.</span></div></li>
-    <li>${icon("grape_pinot")}<div><b>한 품종, 땅의 차이</b><span>레드는 피노 누아, 화이트는 샤르도네. 품종을 섞지 않으니 맛의 차이가 곧 땅의 차이예요.</span></div></li>
-    <li>${icon("field1")}<div><b>작아서 더 귀해요</b><span>로마네콩티 밭은 1.8ha, 축구장 약 2.5개 크기예요. 작은 가족 도멘이 대부분이라 한 해 나오는 양이 적어요.</span></div></li>
-   </ul></div>
-
-  <div class="gd-sec"><div class="gd-h">등급 피라미드 <small>전체 생산량 중 비율</small></div>
-   <div class="gd-pyr">${pyr.map(([fr,ko,p,c,w])=>`<div style="width:${w}%;background:${c}"><b>${fr}</b><span>${p}</span></div>`).join("")}</div>
-   <div class="gd-label">
-    <div><b>그랑크뤼</b><span>라벨에 마을 이름 없이 밭 이름만 · <i>Chambertin</i></span></div>
-    <div><b>프르미에 크뤼</b><span>마을 + 밭 이름 + 1er Cru · <i>Volnay 1er Cru Caillerets</i></span></div>
-    <div><b>마을</b><span>마을 이름 · <i>Meursault</i></span></div>
-    <div><b>레지오날</b><span>지역 이름 · <i>Bourgogne</i>, <i>Mâcon-Villages</i></span></div>
-   </div></div>
-
-  <div class="gd-sec"><div class="gd-h">지형 · 언덕의 어디에 있느냐</div>
-   <div class="gd-card">${section}</div>
-   <p class="gd-p">코트 도르는 <b>동쪽을 바라보는 언덕</b>이라 아침 해를 먼저 받고, 서쪽 언덕이 비구름을 막아 줘요. 쥐라기 바다 밑에서 생긴 <b>석회암과 이회토</b>가 층층이 쌓여 있어요. 물이 잘 빠지고 햇빛이 좋은 <b>언덕 중턱(해발 약 250–350m)</b>에 그랑크뤼가 모여 있고, 위로는 숲, 아래 평지로 갈수록 등급이 내려가요.</p></div>
-
-  <div class="gd-sec"><div class="gd-h">날씨 <small>디종 월평균 최고·최저 기온(°C), 대략</small></div>
-   <div class="gd-card">${chart}</div>
-   <p class="gd-p">바다에서 먼 <b>반대륙성 기후</b>예요. 겨울은 춥고 여름은 덥고, 하루 일교차가 커요. 포도가 겨우 익을 만큼 서늘한 북쪽 산지라서, 해마다 날씨에 따라 빈티지 맛이 크게 달라져요.</p>
-   <div class="gd-seasons">
-    <div><b>봄</b><em>3–5월</em><p>새싹이 트는 때. 4월 늦서리가 가장 큰 걱정이라 밤에 밭에 불을 피우기도 해요.</p></div>
-    <div><b>여름</b><em>6–8월</em><p>맑고 더워요. 갑작스런 소나기·우박에 대비해 우산을. 자전거 여행 최적기.</p></div>
-    <div><b>가을</b><em>9–10월</em><p>9월은 수확철. 도멘이 가장 바빠요. 10월 말엔 언덕이 황금빛으로 물들어요.</p></div>
-    <div><b>겨울</b><em>11–2월</em><p>0–6°C, 흐리고 안개가 잦아요. 11월 경매, 1월 생 뱅상 축제가 열려요.</p></div>
-   </div></div>
-
-  <div class="gd-sec"><div class="gd-h">방문 전에 알아 두면 좋아요</div>
-   <div class="gd-card"><ol class="gd-tips">
-    <li><span><b>도멘 방문은 대부분 예약제예요.</b> 간판 없는 작은 집이 많으니 이메일로 미리 연락하세요. 본·뉘생조르주의 시음장(caveau)은 예약 없이도 들를 수 있어요.</span></li>
-    <li><span><b>시음할 땐 뱉어도 괜찮아요.</b> 뱉는 통(크라쇼아르)을 쓰는 건 실례가 아니에요. 프랑스 음주운전 기준은 혈중 0.05%(초보 운전자 0.02%)예요.</span></li>
-    <li><span><b>점심시간(12–14시)과 일요일</b>엔 문 닫는 곳이 많아요. 레스토랑 점심도 예약하면 마음이 편해요.</span></li>
-    <li><span><b>포도밭 사이를 자전거로.</b> 본에서 상트네까지 ‘부아 데 비뉴(Voie des Vignes)’ 자전거 길이 약 20km 이어져요.</span></li>
-    <li><span><b>가는 길.</b> 파리 리옹역에서 TGV로 디종까지 약 1시간 40분, 디종에서 본까지 기차로 약 25분이에요.</span></li>
-   </ol></div></div>
-
-  <button class="gd-go" id="gdToMap">${icon("roof")}<div><b>와인 지도에서 15개 마을 찾아보기</b><span>마을을 누르면 위치와 지역을 알려 줘요</span></div></button>`;
+/* ---- story-style guide: one illustrated scene per screen ---- */
+/* 사진으로 바꾸고 싶으면 HTML 파일 옆 photos 폴더에 사진을 넣고 파일 이름을 적으세요. 비워 두면 일러스트가 보여요. 예: welcome:"photos/welcome.jpg" */
+const GUIDE_PHOTOS={welcome:"",climats:"",monks:"",grapes:"",slope:"",grades:"",weather:"",tips:""};
+const SK="#241e1a",SW2=`stroke="#241e1a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
+let SUID=0;
+const SEASONS={
+ spring:{ko:"봄",m:"3–5월",t:"7–20°C",skyT:"#e9b9b0",skyB:"#fbe7d4",far:"#8aa874",hill:"#a9bf7c",vine:"#7fb24e",sun:"#f6b26b",txt:"새싹이 트는 계절. 4월 늦서리가 오면 밤새 밭에 촛불을 피워 어린 싹을 지켜요."},
+ summer:{ko:"여름",m:"6–8월",t:"14–27°C",skyT:"#8fc0d2",skyB:"#e4efe2",far:"#4f7a5b",hill:"#6f9a48",vine:"#3d7a37",sun:"#ecb52a",txt:"맑고 더운 날이 이어져요. 오후 소나기와 우박을 조심! 자전거로 포도밭을 달리기 가장 좋은 때예요."},
+ autumn:{ko:"가을",m:"9–10월",t:"7–22°C",skyT:"#f0cc8a",skyB:"#f8ead0",far:"#a8743a",hill:"#c99a40",vine:"#d0861f",sun:"#e8892a",txt:"9월은 수확철. 10월 말엔 언덕 전체가 황금빛으로 물들어요. 수확 중엔 도멘이 무척 바빠요."},
+ winter:{ko:"겨울",m:"11–2월",t:"-1–6°C",skyT:"#bfc6cc",skyB:"#eef0ee",far:"#8d8578",hill:"#e9e6de",vine:"#6b5444",sun:"#f3e7c4",txt:"춥고 안개가 잦지만 축제의 계절! 11월 오스피스 드 본 경매, 1월 생 뱅상 축제가 열려요."}
+};
+function tileDefs(id){return `<pattern id="tl${id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ecb52a"/><path d="M0 4 L4 0 L8 4 L4 8Z" fill="#357a5b"/><circle cx="4" cy="4" r="1.3" fill="#8c2a3a"/></pattern>`;}
+function bunchSVG(cx,cy,r,c){let s="";const rows=[4,3,2,1];rows.forEach((n,j)=>{for(let i=0;i<n;i++){const x=cx+(i-(n-1)/2)*r*1.9,y=cy+j*r*1.65;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#241e1a" stroke-width="1.6"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.28}" fill="#fff" opacity=".45"/>`;}});return s;}
+/* village + vineyard landscape, season-aware */
+function sceneLand(se){
+  const S2=SEASONS[se],id=++SUID;const sy=x=>132+x*56/360;
+  let s=`<defs><linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S2.skyT}"/><stop offset="1" stop-color="${S2.skyB}"/></linearGradient>${tileDefs(id)}<clipPath id="cl${id}"><path d="M0 ${sy(0)} L360 ${sy(360)} V240 H0Z"/></clipPath></defs>
+  <rect width="360" height="240" fill="url(#sk${id})"/>`;
+  if(se==="summer"){for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=`<line x1="${292+Math.cos(a)*27}" y1="${50+Math.sin(a)*27}" x2="${292+Math.cos(a)*35}" y2="${50+Math.sin(a)*35}" stroke="#ecb52a" stroke-width="3" stroke-linecap="round"/>`;}}
+  s+=`<circle cx="292" cy="50" r="20" fill="${S2.sun}" ${SW2}/>`;
+  if(se==="winter"||se==="spring"){s+=`<g fill="#fff" ${SW2} opacity=".95"><path d="M40 60 a12 12 0 0 1 22 -6 a10 10 0 0 1 18 6 a8 8 0 0 1 0 14 h-38 a8 8 0 0 1 -2 -14z"/><path d="M180 40 a10 10 0 0 1 18 -5 a8 8 0 0 1 15 5 a7 7 0 0 1 0 12 h-31 a7 7 0 0 1 -2 -12z"/></g>`;}
+  s+=`<path d="M0 118 C40 92 90 96 130 104 C180 86 240 92 280 100 C320 92 345 96 360 100 V170 H0Z" fill="${S2.far}" ${SW2}/>`;
+  [[20,104],[34,99],[48,97],[150,96],[165,93],[180,91],[300,97],[314,95]].forEach(([x,y])=>{s+=se==="winter"?`<path d="M${x} ${y+6} V${y-8} M${x} ${y-2} l-5 -5 M${x} ${y-4} l5 -4" stroke="#5d574d" stroke-width="1.6" fill="none" stroke-linecap="round"/>`:`<circle cx="${x}" cy="${y}" r="8" fill="${se==="autumn"?"#b5602a":"#357a5b"}" ${SW2}/>`;});
+  s+=`<path d="M0 ${sy(0)} L360 ${sy(360)} V240 H0Z" fill="${S2.hill}" ${SW2}/><g clip-path="url(#cl${id})">`;
+  for(let i=0;i<17;i++){const x=i*26-10;s+=se==="winter"?`<line x1="${x}" y1="${sy(x)+4}" x2="${x-70}" y2="240" stroke="${S2.vine}" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>`:`<line x1="${x}" y1="${sy(x)+4}" x2="${x-70}" y2="240" stroke="${S2.vine}" stroke-width="${se==="spring"?4:6}" stroke-dasharray="${se==="spring"?"2 4":"5 2"}" stroke-linecap="round"/>`;}
+  if(se==="spring"){for(let i=0;i<14;i++){const x=40+((i*53)%300),y=sy(x)+18+((i*31)%60);s+=`<circle cx="${x}" cy="${y}" r="6" fill="#ecb52a" opacity=".35"/><path d="M${x} ${y-5} q3 4 0 7 q-3 -3 0 -7z" fill="#e8892a" stroke="#241e1a" stroke-width="1"/>`;}}
+  s+=`</g><path d="M30 ${sy(30)+26} L230 ${sy(230)+26}" stroke="#241e1a" stroke-width="8" stroke-linecap="round"/><path d="M30 ${sy(30)+26} L230 ${sy(230)+26}" stroke="#e9e0cc" stroke-width="5" stroke-dasharray="7 2"/>`;
+  /* village: church with glazed-tile steeple + houses */
+  s+=`<rect x="236" y="176" width="34" height="26" fill="#f1ebdd" ${SW2}/><path d="M232 177 L253 160 L274 177Z" fill="#8c2a3a" ${SW2}/>
+   <rect x="322" y="180" width="30" height="24" fill="#f1ebdd" ${SW2}/><path d="M318 181 L337 166 L356 181Z" fill="url(#tl${id})" ${SW2}/>
+   <rect x="280" y="166" width="38" height="40" fill="#f1ebdd" ${SW2}/><path d="M276 167 L299 150 L322 167Z" fill="url(#tl${id})" ${SW2}/>
+   <rect x="291" y="132" width="16" height="36" fill="#f1ebdd" ${SW2}/><path d="M288 133 L299 104 L310 133Z" fill="url(#tl${id})" ${SW2}/><path d="M299 104 V96" stroke="#241e1a" stroke-width="2"/>
+   <path d="M296 206 V192 a3 3 0 0 1 6 0 V206" fill="#5a3f2c" ${SW2}/><rect x="246" y="186" width="7" height="7" fill="#ecb52a" ${SW2}/><rect x="330" y="188" width="7" height="7" fill="#ecb52a" ${SW2}/>`;
+  if(se==="winter") s+=`<path d="M232 177 L253 160 L274 177" fill="none" stroke="#fff" stroke-width="3"/><path d="M276 167 L299 150 L322 167" fill="none" stroke="#fff" stroke-width="3"/>`;
+  /* foreground vine stake */
+  s+=`<path d="M38 240 L44 168" stroke="#5a3f2c" stroke-width="6" stroke-linecap="round"/><path d="M0 196 C30 188 60 190 100 182" stroke="#241e1a" stroke-width="1.4" fill="none"/>`;
+  if(se!=="winter"){s+=`<path d="M44 178 C62 160 88 166 92 184 C76 190 58 188 44 178Z" fill="${se==="autumn"?"#c9632a":"#5f9a3a"}" ${SW2}/><path d="M44 182 C30 166 10 172 8 188 C22 194 36 192 44 182Z" fill="${se==="autumn"?"#ecb52a":"#7fb24e"}" ${SW2}/>`;}
+  if(se==="summer"||se==="autumn") s+=bunchSVG(62,194,5.2,"#5a2a4a");
+  if(se==="autumn") s+=`<svg x="96" y="178" width="56" height="56" viewBox="0 0 64 64">${ICONS.hotte||""}</svg>`;
+  if(se==="winter"){s+=`<ellipse cx="44" cy="168" rx="7" ry="3" fill="#fff" ${SW2}/>`;for(let i=0;i<26;i++){s+=`<circle cx="${(i*67)%360}" cy="${(i*41)%170+8}" r="${1.4+(i%3)*.6}" fill="#fff" opacity=".9"/>`;}}
+  return s;
 }
+function sceneClimats(){
+  const id=++SUID;const cols=6,rows=4,J=[[0,0],[6,-5],[-4,7],[5,4],[-6,-3],[3,6],[-5,2],[7,-4]];
+  const P=(i,j)=>{const e=(i===0||i===cols||j===0||j===rows)?[0,0]:J[(i*3+j*5)%8];return [i*(360/cols)+e[0]*1.6,j*(240/rows)+e[1]*1.6];};
+  const fills=["#8fb36a","#a9c27a","#7ea35a","#b9c98a","#9dbb6e","#c6d08e"];
+  let defs="";[0,30,60,90,120,150].forEach((a,i)=>{defs+=`<pattern id="vr${id}_${i}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><line x1="0" y1="0" x2="0" y2="6" stroke="#3d6b33" stroke-width="2.2" stroke-dasharray="2 1.4" opacity=".55"/></pattern>`;});
+  let s=`<defs>${defs}</defs><rect width="360" height="240" fill="#d9c79d"/>`;
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const q=[P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)];const d="M"+q.map(p=>p.join(" ")).join(" L")+"Z";const f=(i*2+j*3)%6;
+    s+=`<path d="${d}" fill="${fills[f]}"/><path d="${d}" fill="url(#vr${id}_${(i+j*2)%6})"/>`;
+    s+=`<path d="${d}" fill="none" stroke="#241e1a" stroke-width="5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#efe6d2" stroke-width="2.6" stroke-dasharray="5 1.5" stroke-linejoin="round"/>`;}
+  s+=`<path d="M-10 170 C60 150 120 200 190 160 S300 120 370 150" fill="none" stroke="#241e1a" stroke-width="11" stroke-linecap="round"/><path d="M-10 170 C60 150 120 200 190 160 S300 120 370 150" fill="none" stroke="#e9dcbd" stroke-width="8" stroke-linecap="round"/>`;
+  const tag=(x,y,t,c)=>`<g><path d="M${x} ${y} V${y-26}" stroke="#241e1a" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3" fill="#241e1a"/><rect x="${x}" y="${y-40}" width="${t.length*6.4+14}" height="18" rx="4" fill="${c}" ${SW2}/><text x="${x+7}" y="${y-27}" font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="13" fill="#fff">${t}</text></g>`;
+  s+=tag(34,76,"Chambertin","#8c2a3a")+tag(196,62,"Musigny","#357a5b")+tag(120,140,"Romanée-Conti","#241e1a")+tag(222,216,"Clos de Tart","#c99418");
+  s+=`<g transform="translate(290 96)"><circle r="26" fill="#fffaf0" ${SW2}/><text y="-4" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="600" font-size="19" fill="#8c2a3a">1,247</text><text y="11" text-anchor="middle" font-family="Noto Sans KR,sans-serif" font-weight="700" font-size="8.5" fill="#241e1a">클리마</text></g>`;
+  return s;
+}
+function sceneMonks(){
+  const id=++SUID;
+  let s=`<defs><linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0cc8a"/><stop offset="1" stop-color="#f8ead0"/></linearGradient>${tileDefs(id)}<clipPath id="cc${id}"><path d="M40 150 L320 150 L352 226 L8 226Z"/></clipPath></defs>
+   <rect width="360" height="240" fill="url(#sk${id})"/><circle cx="60" cy="48" r="18" fill="#e8892a" ${SW2}/>
+   <path d="M0 120 C80 100 170 112 230 104 C290 96 330 104 360 110 V240 H0Z" fill="#a8743a" ${SW2}/>
+   <path d="M40 150 L320 150 L352 226 L8 226Z" fill="#9dbb6e"/><g clip-path="url(#cc${id})">`;
+  for(let i=0;i<22;i++){const x=i*18-10;s+=`<line x1="${x+(x-180)*0.0}" y1="150" x2="${180+(x-180)*1.25}" y2="226" stroke="#3d7a37" stroke-width="4" stroke-dasharray="4 2"/>`;}
+  s+=`</g><path d="M40 150 L320 150 L352 226 L8 226Z" fill="none" stroke="#241e1a" stroke-width="7" stroke-linejoin="round"/><path d="M40 150 L320 150 L352 226 L8 226Z" fill="none" stroke="#efe6d2" stroke-width="4" stroke-dasharray="6 2" stroke-linejoin="round"/>
+   <rect x="140" y="104" width="96" height="44" fill="#f1ebdd" ${SW2}/><path d="M134 106 L188 80 L242 106Z" fill="url(#tl${id})" ${SW2}/>
+   <rect x="226" y="92" width="22" height="56" fill="#f1ebdd" ${SW2}/><path d="M222 94 L237 70 L252 94Z" fill="#8c2a3a" ${SW2}/>
+   <path d="M180 148 V130 a8 8 0 0 1 16 0 V148" fill="#5a3f2c" ${SW2}/>${[150,206].map(x=>`<rect x="${x}" y="116" width="10" height="12" fill="#ecb52a" ${SW2}/>`).join("")}
+   <svg x="4" y="134" width="104" height="104" viewBox="0 0 64 64">${ICONS.monk||""}</svg>
+   <g transform="translate(286 40)"><rect x="-44" y="-14" width="88" height="28" rx="6" fill="#241e1a"/><text y="5" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="17" fill="#ecb52a">XIIᵉ siècle</text></g>`;
+  return s;
+}
+function sceneGrapes(){
+  const glass=(x,y,c)=>`<path d="M${x-22} ${y} H${x+22} C${x+22} ${y+40} ${x+12} ${y+52} ${x} ${y+52} C${x-12} ${y+52} ${x-22} ${y+40} ${x-22} ${y}Z" fill="#fffaf0" ${SW2}/><path d="M${x-21} ${y+16} H${x+21} C${x+20} ${y+40} ${x+11} ${y+50} ${x} ${y+50} C${x-11} ${y+50} ${x-20} ${y+40} ${x-21} ${y+16}Z" fill="${c}"/><path d="M${x} ${y+52} V${y+86} M${x-16} ${y+88} H${x+16}" stroke="#241e1a" stroke-width="3" stroke-linecap="round"/>`;
+  const leaf=(x,y,c)=>`<path d="M${x} ${y} C${x+26} ${y-26} ${x+56} ${y-8} ${x+50} ${y+12} C${x+30} ${y+16} ${x+12} ${y+12} ${x} ${y}Z" fill="${c}" ${SW2}/><path d="M${x} ${y-14} V${y+6}" stroke="#241e1a" stroke-width="3" stroke-linecap="round"/>`;
+  return `<rect width="180" height="240" fill="#6e1d33"/><rect x="180" width="180" height="240" fill="#f2d470"/>
+   <path d="M180 0 V240" stroke="#241e1a" stroke-width="3"/>
+   ${leaf(58,46,"#3d7a37")}${bunchSVG(58,62,11,"#3d1530")}${glass(140,120,"#8c2a3a")}
+   ${leaf(238,46,"#5f9a3a")}${bunchSVG(238,62,11,"#cfe07a")}${glass(320,120,"#f2cf5b")}
+   <text x="30" y="222" font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="24" fill="#fff">Pinot Noir</text>
+   <text x="200" y="222" font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="24" fill="#241e1a">Chardonnay</text>
+   <text x="30" y="28" font-family="Noto Sans KR,sans-serif" font-weight="700" font-size="12" fill="#f3c1cb">레드</text><text x="200" y="28" font-family="Noto Sans KR,sans-serif" font-weight="700" font-size="12" fill="#7a5a10">화이트</text>`;
+}
+function sceneSlope(){
+  const id=++SUID;const sy=x=>78+(x-70)*80/170;
+  const seg=(a,b,c)=>`<line x1="${a}" y1="${sy(a)}" x2="${b}" y2="${sy(b)}" stroke="${c}" stroke-width="8"/>`;
+  let vines="";for(let x=98;x<238;x+=7) vines+=`<line x1="${x}" y1="${sy(x)-2}" x2="${x}" y2="${sy(x)-10}" stroke="#3d7a37" stroke-width="2.4" stroke-linecap="round"/>`;
+  let trees="";[[12,66],[30,62],[48,64],[64,70]].forEach(([x,y])=>{trees+=`<path d="M${x} ${y} l-8 0 l8 -20 l8 20z" fill="#357a5b" stroke="#241e1a" stroke-width="1.6" stroke-linejoin="round"/>`;});
+  const lab=(x,ty,t,c)=>`<line x1="${x}" y1="${sy(x)-11}" x2="${x}" y2="${ty+4}" stroke="${c}" stroke-width="1.4"/><rect x="${x-t.length*6.2-6}" y="${ty-14}" width="${t.length*12.4+12}" height="19" rx="9" fill="${c}"/><text x="${x}" y="${ty}" text-anchor="middle" font-family="Noto Sans KR,sans-serif" font-weight="700" font-size="11" fill="#fff">${t}</text>`;
+  return `<defs><linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc7d6"/><stop offset="1" stop-color="#eef2e6"/></linearGradient></defs>
+   <rect width="360" height="240" fill="url(#sk${id})"/>
+   ${[0,1,2,3,4,5].map(i=>`<line x1="322" y1="40" x2="${300-i*14}" y2="${70+i*10}" stroke="#ecb52a" stroke-width="1.6" stroke-dasharray="3 5" opacity=".8"/>`).join("")}
+   <circle cx="326" cy="38" r="18" fill="#ecb52a" ${SW2}/>
+   <path d="M0 72 L70 78 L240 158 L360 166 V240 H0Z" fill="#e7dfcc" ${SW2}/>
+   <path d="M0 104 L74 108 L244 186 L360 192" fill="none" stroke="#cfc7b6" stroke-width="2" stroke-dasharray="6 5"/>
+   <path d="M0 140 L84 142 L250 214 L360 220" fill="none" stroke="#cfc7b6" stroke-width="2" stroke-dasharray="6 5"/>
+   ${trees}${seg(95,125,"#c99418")}${seg(125,170,"#8c2a3a")}${seg(170,196,"#c99418")}${seg(196,240,"#357a5b")}
+   <line x1="240" y1="158" x2="360" y2="166" stroke="#8a8273" stroke-width="8"/>${vines}
+   ${lab(148,44,"그랑크뤼","#8c2a3a")}${lab(218,104,"마을","#357a5b")}${lab(292,140,"레지오날","#8a8273")}
+   <text x="40" y="128" text-anchor="middle" font-family="Noto Sans KR,sans-serif" font-size="11" fill="#6c665b">석회암</text>
+   <text x="150" y="196" text-anchor="middle" font-family="Noto Sans KR,sans-serif" font-size="11" fill="#6c665b">석회암 + 이회토</text>
+   <text x="26" y="232" font-family="Noto Sans KR,sans-serif" font-size="10.5" font-weight="700" fill="#6c665b">서</text><text x="334" y="232" text-anchor="end" font-family="Noto Sans KR,sans-serif" font-size="10.5" font-weight="700" fill="#6c665b">동 · 아침 해</text>`;
+}
+const GRADES=[["Régional","레지오날","약 52%","라벨에 지역 이름만 적어요.","Bourgogne","#8a8273"],["Village","마을","약 37%","마을 이름이 라벨에 들어가요.","Meursault","#357a5b"],["Premier Cru","프르미에 크뤼","약 10%","마을 + 밭 이름 + 1er Cru.","Volnay 1er Cru","#c99418"],["Grand Cru","그랑크뤼","약 1%","마을 이름 없이 밭 이름만! 가장 귀한 밭이에요.","Chambertin","#8c2a3a"]];
+function sceneGrades(sel){
+  let s=`<rect width="360" height="240" fill="#2f2823"/>`;
+  for(let y=0;y<240;y+=20)for(let x=(y/20)%2?-20:0;x<360;x+=40) s+=`<rect x="${x+1}" y="${y+1}" width="38" height="18" rx="2" fill="#3a312a"/>`;
+  const bottle=(x,y,c,on)=>`${on?`<circle cx="${x}" cy="${y-50}" r="44" fill="#ecb52a" opacity=".25"/>`:""}<path d="M${x-15} ${y} L${x-15} ${y-50} C${x-15} ${y-62} ${x-6} ${y-68} ${x-5} ${y-80} L${x-5} ${y-100} L${x+5} ${y-100} L${x+5} ${y-80} C${x+6} ${y-68} ${x+15} ${y-62} ${x+15} ${y-50} L${x+15} ${y}Z" fill="#1f3a2a" stroke="${on?"#ecb52a":"#e9dfc8"}" stroke-width="${on?3:1.6}" stroke-linejoin="round"/><rect x="${x-5.6}" y="${y-102}" width="11.2" height="16" rx="2" fill="${c}"/><rect x="${x-12}" y="${y-42}" width="24" height="26" rx="2" fill="#f8f4ea"/><rect x="${x-12}" y="${y-42}" width="24" height="6" fill="${c}"/>`;
+  GRADES.forEach(([fr,,p,,,c],i)=>{const x=24+i*80,top=212-i*30,on=i===sel;
+    s+=`<g data-gr="${i}" style="cursor:pointer"><rect x="${x}" y="${top}" width="76" height="${240-top}" fill="${on?c:"#5a4f45"}" stroke="#241e1a" stroke-width="2"/>${bottle(x+38,top,c,on)}<text x="${x+38}" y="${top+17}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="14" fill="#fff">${fr}</text><text x="${x+38}" y="${top+32}" text-anchor="middle" font-family="Noto Sans KR,sans-serif" font-weight="700" font-size="11" fill="${on?"#fff":"#cfc7b6"}">${p}</text></g>`;});
+  s+=`<text x="26" y="52" font-family="Noto Sans KR,sans-serif" font-weight="700" font-size="12" fill="#ecb52a">병을 눌러 보세요</text>`;
+  return s;
+}
+function sceneTips(){
+  const id=++SUID;
+  let s=`<rect width="360" height="240" fill="#e7dcc4"/>`;
+  for(let y=0;y<200;y+=22)for(let x=(y/22)%2?-24:0;x<360;x+=48) s+=`<rect x="${x+1.5}" y="${y+1.5}" width="45" height="19" rx="3" fill="#efe6d2" stroke="#cdbf9f" stroke-width="1.2"/>`;
+  s+=`<rect y="200" width="360" height="40" fill="#b9ab8c" stroke="#241e1a" stroke-width="2"/>
+   <path d="M120 200 V110 a60 60 0 0 1 120 0 V200Z" fill="#7a4e2e" ${SW2}/><path d="M180 52 V200 M132 110 H228 M132 150 H228" stroke="#5a3f2c" stroke-width="3"/>
+   <path d="M114 200 V110 a66 66 0 0 1 132 0 V200" fill="none" stroke="#241e1a" stroke-width="2"/><circle cx="200" cy="140" r="4" fill="#ecb52a" ${SW2}/>
+   <path d="M150 24 V40 M210 24 V40" stroke="#241e1a" stroke-width="2"/><rect x="128" y="38" width="104" height="30" rx="6" fill="#241e1a"/>
+   <text x="180" y="51" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="12.5" fill="#ecb52a">Dégustation</text><text x="180" y="63" text-anchor="middle" font-family="Noto Sans KR,sans-serif" font-size="8.5" fill="#f8f4ea">sur rendez-vous · 예약제</text>
+   <svg x="236" y="128" width="104" height="80" viewBox="0 4 64 52">${ICONS.barrels||""}</svg>
+   <g transform="translate(20 152)" fill="none" stroke="#241e1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="32" r="15" fill="#f8f4ea" fill-opacity=".6"/><circle cx="76" cy="32" r="15" fill="#f8f4ea" fill-opacity=".6"/><path d="M16 32 L36 8 H64 L76 32 M36 8 L46 32 L64 8 M30 2 H42 M64 8 V0 H72" stroke="#8c2a3a"/><path d="M46 32 h0" /></g>
+   <path d="M246 60 C270 70 268 100 290 108 S320 130 330 150" fill="none" stroke="#5a3f2c" stroke-width="3"/>${[[262,74],[284,104],[316,132]].map(([x,y])=>`<path d="M${x} ${y} c8 -10 20 -6 20 4 c-8 6 -14 6 -20 -4z" fill="#5f9a3a" ${SW2}/>`).join("")}${bunchSVG(300,116,4,"#5a2a4a")}`;
+  return s;
+}
+const STORY=[
+ {k:"welcome",scene:()=>sceneLand("summer"),kick:"La Côte d'Or",title:"황금 언덕에 오신 걸 환영해요",text:"파리에서 남동쪽으로 약 300km. 디종에서 상트네까지 50km 남짓 이어지는 언덕 ‘코트 도르’가 부르고뉴의 심장이에요.",chips:["포도밭 약 3만 ha","AOC 84개","그랑크뤼 33곳"]},
+ {k:"climats",scene:sceneClimats,kick:"Les Climats",title:"밭 한 조각마다 이름이 있어요",text:"돌담과 오솔길로 나뉜 1,247개의 밭 ‘클리마’. 바로 옆 밭인데도 맛이 달라 2015년 유네스코 세계유산이 됐어요."},
+ {k:"monks",scene:sceneMonks,kick:"Clos de Vougeot",title:"수도사들이 쌓은 돌담",text:"12세기 시토회 수도사들이 밭을 나누고 맛을 기록했어요. 그 천 년의 기록이 오늘의 등급이 됐죠."},
+ {k:"grapes",scene:sceneGrapes,kick:"Pinot Noir · Chardonnay",title:"두 품종, 천 가지 맛",text:"레드는 피노 누아, 화이트는 샤르도네. 품종을 섞지 않으니 맛의 차이가 곧 땅의 차이예요."},
+ {k:"slope",scene:sceneSlope,kick:"La Côte",title:"언덕 중턱이 명당",text:"동쪽을 향한 언덕이 아침 해를 먼저 받아요. 석회암 땅, 해발 250–350m 중턱에 그랑크뤼가 모여 있어요."},
+ {k:"grades",scene:()=>sceneGrades(GD.gr),kick:"Hiérarchie",title:"라벨로 읽는 등급",text:()=>{const g=GRADES[GD.gr];return `<b style="color:${g[5]}">${g[1]}</b> · 전체의 ${g[2]}. ${g[3]} <i class="st-ex">${g[4]}</i>`;}},
+ {k:"weather",scene:()=>sceneLand(GD.se),kick:"Quatre saisons",title:"언제 가면 좋을까?",text:()=>{const z=SEASONS[GD.se];return `<b>${z.ko} ${z.m} · ${z.t}</b> ${z.txt}`;},seasons:true},
+ {k:"tips",scene:sceneTips,kick:"Avant de partir",title:"도멘 가기 전 3가지",tips:[["quill","도멘은 대부분 예약제예요. 이메일로 미리 연락!"],["tastevin","시음 땐 뱉어도 괜찮아요. 운전자라면 꼭."],["coffee","점심(12–14시)과 일요일엔 쉬는 곳이 많아요."]]}
+];
+function storyHTML(){
+  const i=GD.sl,st=STORY[i],last=i===STORY.length-1;
+  const photo=GUIDE_PHOTOS[st.k];
+  const txt=typeof st.text==="function"?st.text():st.text||"";
+  let extra="";
+  if(st.chips) extra=`<div class="st-chips">${st.chips.map(c=>`<span>${c}</span>`).join("")}</div>`;
+  if(st.seasons) extra=`<div class="st-seas" role="group" aria-label="계절 고르기">${Object.keys(SEASONS).map(k=>`<button data-se="${k}" aria-pressed="${GD.se===k}">${SEASONS[k].ko}<small>${SEASONS[k].t}</small></button>`).join("")}</div>`;
+  if(st.tips) extra=`<ul class="st-tips">${st.tips.map(([ic,t])=>`<li>${icon(ic)}<span>${t}</span></li>`).join("")}</ul>`;
+  if(st.k==="grades") extra=`<div class="st-seas" role="group" aria-label="등급 고르기">${GRADES.map((g,j)=>`<button data-gr="${j}" aria-pressed="${GD.gr===j}">${g[1]}</button>`).join("")}</div>`;
+  const nextLabel=last?"와인 지도 보기":"다음";
+  return `<div class="st">
+   <div class="st-prog">${STORY.map((_,j)=>`<button data-sl="${j}" class="${j<=i?"on":""}" aria-label="${j+1}번째 장면"></button>`).join("")}</div>
+   <div class="st-scene" id="stScene"><svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${st.title}">${st.scene()}</svg>${photo?`<img src="${photo}" alt="" onerror="this.remove()">`:""}<span class="st-n">${i+1} / ${STORY.length}</span></div>
+   <div class="st-txt" aria-live="polite"><small>${st.kick}</small><h3>${st.title}</h3>${txt?`<p>${txt}</p>`:""}${extra}</div>
+   <div class="st-nav">${i?`<button class="btn ghost" data-st="prev">이전</button>`:`<button class="btn ghost" data-st="skip">${GD.mode==="first"?"건너뛰기":"닫기"}</button>`}<button class="btn red" data-st="next">${nextLabel}</button></div>
+  </div>`;
+}
+function stGo(n){GD.sl=Math.max(0,Math.min(STORY.length-1,n));drawGuide();}
 
 function wmSVG(){
   const key=GD.view, v=WM_VIEWS[key], k=wmK(v), H=Math.round((v.lat0-v.lat1)*k);
@@ -1349,16 +1454,17 @@ function guideMapHTML(){
      <button data-wv="all" aria-pressed="${GD.view==="all"}">부르고뉴 전체</button>
      <button data-wv="cote" aria-pressed="${GD.view==="cote"}">코트 도르 확대</button></div>
    <div class="wm-card">${wmSVG()}</div>
-   <div class="wm-legend">${regs.map(r=>`<span><i style="background:${REG[r].c}"></i>${REG[r].ko}</span>`).join("")}<span>· 그랑크뤼 길(D974)은 빨간 선</span></div>
-   <div id="wmInfo">${wmInfo()}</div>
    <div class="wm-chips" role="group" aria-label="마을 고르기">${ORDER.map(n=>`<button data-wk="${n}" aria-pressed="${n===GD.k}"><i style="background:${REG[V_REG[n]].c}"></i>${V[n].ko}${S&&S.visited&&S.visited[n]?'<span class="vis">✓</span>':""}</button>`).join("")}</div>
+   <div id="wmInfo">${wmInfo()}</div>
    <p class="gd-note">BIVB 와인 지도를 단순하게 다시 그린 안내용 지도예요. 정확한 길 찾기는 Google 지도를 이용하세요.</p>`;
 }
 function drawGuide(){
   document.querySelectorAll("#guide .gd-seg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.g===GD.tab));
   $("gdInfo").hidden=GD.tab!=="info"; $("gdMap").hidden=GD.tab!=="map";
-  if(GD.tab==="info"){ if(!$("gdInfo").innerHTML) $("gdInfo").innerHTML=guideInfoHTML(); }
+  if(GD.tab==="info") $("gdInfo").innerHTML=storyHTML();
   else $("gdMap").innerHTML=guideMapHTML();
+  $("gdBody").classList.toggle("story",GD.tab==="info");
+  document.querySelector("#guide .gd-foot").hidden=GD.tab==="info";
   $("gdGo").textContent=GD.mode==="first"?"여행 시작하기":GD.mode==="back"?"마을로 돌아가기":"게임으로 돌아가기";
 }
 function wmSelect(n){
@@ -1367,10 +1473,13 @@ function wmSelect(n){
   const info=$("wmInfo"); info&&info.scrollIntoView&&info.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function openGuide(tab,k,mode){
-  GD.tab=tab||"info"; GD.mode=mode||"view"; GD.ret=document.activeElement;
+  GD.tab=tab||"info"; GD.mode=mode||"view"; if(GD.tab==="info") GD.sl=0; GD.ret=document.activeElement;
   if(k){GD.k=k;GD.view=(k==="chablis"||k==="pouilly"||k==="mercurey")?"all":"cote";}
   $("guide").hidden=false; drawGuide(); $("gdBody").scrollTop=0; $("gdClose").focus();
 }
+let stX=null;
+$("guide").addEventListener("pointerdown",e=>{if(e.target.closest("#stScene"))stX=e.clientX;});
+$("guide").addEventListener("pointerup",e=>{if(stX===null)return;const d=e.clientX-stX;stX=null;if(Math.abs(d)>40)stGo(GD.sl+(d<0?1:-1));});
 function closeGuide(){
   $("guide").hidden=true;
   if(GD.mode==="first"){ S.guided=true; save(); }
@@ -1382,10 +1491,15 @@ $("guide").addEventListener("click",e=>{
   const w=e.target.closest("[data-wk]"); if(w){wmSelect(w.dataset.wk);return;}
   const vv=e.target.closest("[data-wv]"); if(vv){GD.view=vv.dataset.wv;drawGuide();return;}
   if(e.target.closest("#wmZoom")){GD.view="cote";drawGuide();return;}
-  if(e.target.closest("#gdToMap")){GD.tab="map";drawGuide();$("gdBody").scrollTop=0;}
+  const st=e.target.closest("[data-st]");
+  if(st){const a=st.dataset.st;if(a==="prev")stGo(GD.sl-1);else if(a==="skip")closeGuide();else if(GD.sl<STORY.length-1)stGo(GD.sl+1);else{GD.tab="map";drawGuide();$("gdBody").scrollTop=0;}return;}
+  const sl=e.target.closest("[data-sl]"); if(sl){stGo(+sl.dataset.sl);return;}
+  const se=e.target.closest("[data-se]"); if(se){GD.se=se.dataset.se;drawGuide();return;}
+  const gr=e.target.closest("[data-gr]"); if(gr){GD.gr=+gr.dataset.gr;drawGuide();return;}
 });
 $("guide").addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.stopPropagation();closeGuide();return;}
+  if(GD.tab==="info"&&(e.key==="ArrowRight"||e.key==="ArrowLeft")&&!e.target.closest(".gd-seg")){e.preventDefault();stGo(GD.sl+(e.key==="ArrowRight"?1:-1));return;}
   if(e.key!=="Enter"&&e.key!==" ") return;
   const w=e.target.closest("g[data-wk]"); if(w){e.preventDefault();wmSelect(w.dataset.wk);const g=document.querySelector(`#guide g[data-wk="${w.dataset.wk}"]`);g&&g.focus();return;}
   if(e.target.closest("#wmZoom")){e.preventDefault();GD.view="cote";drawGuide();}
