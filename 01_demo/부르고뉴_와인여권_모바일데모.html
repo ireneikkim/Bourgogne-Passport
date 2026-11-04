@@ -448,6 +448,45 @@ body{display:grid;place-items:center;background:#2a2723}
 .st-txt h3{font-size:24px}
 .st-txt p{font-size:14.5px}
 .gd-body{min-height:0}.guide{overflow:hidden}
+/* more decks */
+.st-prog{align-items:center}
+.st-plus,.st-back{flex:none;height:auto;border:1.5px solid var(--ink)!important;background:var(--card)!important;border-radius:999px!important;padding:3px 10px!important;font-size:11.5px;font-weight:700;color:var(--ink);min-height:28px}
+.st-plus{background:var(--ink)!important;color:var(--ochre)}
+.st-info{display:grid;gap:4px;margin:8px 0 0}
+.st-info div{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px 10px;font-size:13px}
+.st-info dt{font-size:11.5px;font-weight:700;color:var(--glaze)}
+.st-info dd{margin:0}
+.st-link,.st-taste,.st-more{width:100%;margin-top:8px;display:flex;justify-content:center;align-items:center;gap:6px;border-radius:999px;font-weight:700;font-size:13.5px;min-height:42px;padding:8px 12px}
+.st-link{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
+.st-link svg{width:16px;height:16px}
+.st-taste{background:#fff;border:2px dashed var(--glaze);color:var(--glaze)}
+.st-taste.on{background:var(--glaze);border-style:solid;color:#fff}
+.st-more{flex-direction:column;gap:0;border-radius:18px;background:#fff8e6;border:2px dashed var(--ochre);color:var(--ink)}
+.st-more b{font-size:14px;color:var(--pinot)}
+.st-more span{font-size:12px;font-weight:500;color:var(--muted)}
+.st-ox{margin-top:8px;background:var(--ink);color:var(--limestone);border-radius:18px;padding:10px 12px}
+.oxq{margin:0!important;color:#fff!important;font-weight:700;font-size:14px!important;display:flex;gap:8px;align-items:flex-start}
+.oxq span{flex:none;background:var(--ochre);color:var(--ink);border-radius:6px;font-size:11px;padding:1px 6px;margin-top:2px}
+.oxb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.oxb button{min-height:46px;border-radius:14px;border:2px solid var(--limestone);background:transparent;color:#fff;font-family:var(--display);font-weight:600;font-size:26px;line-height:1}
+.oxb button:hover{background:#3a332c}
+.oxr{margin:8px 0 0!important;font-size:13px!important;color:#e9dfc8!important;animation:up .3s ease-out}
+.oxr b{display:inline-block;border-radius:6px;padding:0 7px;margin-right:4px;color:#fff}
+.oxr.ok b{background:var(--glaze)}.oxr.no b{background:var(--pinot)}
+.st-menu{gap:10px}
+.mn-head small{font-family:var(--display);font-style:italic;font-size:16px;color:var(--pinot)}
+.mn-head h3{margin:0;font-family:var(--ko-serif);font-size:24px}
+.mn-head p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.mn-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:12px;box-shadow:4px 4px 0 var(--ochre);color:var(--ink);animation:stIn .35s ease-out}
+.mn-ic{width:64px;height:64px;flex:none;background:#fff;border:2px solid var(--ink);border-radius:50%;padding:8px}
+.mn-ic .ic{width:100%;height:100%}
+.mn-t{flex:1;min-width:0}
+.mn-t small{display:block;font-family:var(--display);font-style:italic;font-size:14px;color:var(--pinot)}
+.mn-t b{display:block;font-family:var(--ko-serif);font-size:18px;line-height:1.25}
+.mn-t span{font-size:12.5px;color:var(--muted)}
+.mn-card em{flex:none;font-style:normal;font-size:11.5px;font-weight:700;background:var(--ink);color:var(--ochre);border-radius:999px;padding:3px 9px}
+.st-prog .st-plus,.st-prog .st-back{height:auto;flex:none}
+.st-scene{max-height:40vh}
 
 .guide{position:absolute}
 body{grid-template-rows:minmax(0,1fr)}
@@ -1336,11 +1375,14 @@ const STRIPS={
  chalon:[[46.885,4.735],[46.8407,4.7171],[46.78,4.745],[46.71,4.68]],
  macon:[[46.56,4.89],[46.47,4.81],[46.38,4.77],[46.2843,4.7460],[46.24,4.72]]
 };
-let GD={tab:"info",view:"all",k:null,mode:"view",ret:null,sl:0,se:"summer",gr:3};
+let GD={tab:"info",view:"all",k:null,mode:"view",ret:null,sl:0,se:"summer",gr:3,deck:"main",menu:false,ox:{}};
 
 /* ---- story-style guide: one illustrated scene per screen ---- */
 /* 사진으로 바꾸고 싶으면 HTML 파일 옆 photos 폴더에 사진을 넣고 파일 이름을 적으세요. 비워 두면 일러스트가 보여요. 예: welcome:"photos/welcome.jpg" */
-const GUIDE_PHOTOS={welcome:"",climats:"",monks:"",grapes:"",slope:"",grades:"",weather:"",tips:""};
+const GUIDE_PHOTOS={welcome:"",climats:"",monks:"",grapes:"",slope:"",grades:"",weather:"",tips:"",
+ city_dijon:"",city_beaune:"",city_nuits:"",city_chablis:"",city_chalon:"",city_macon:"",
+ know_hoteldieu:"",know_auction:"",know_tastevin:"",know_domaine:"",know_monopole:"",know_kir:"",
+ taste_mustard:"",taste_cassis:"",taste_epoisses:"",taste_charolais:"",taste_bresse:"",taste_pain:"",taste_truffe:""};
 const SK="#241e1a",SW2=`stroke="#241e1a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
 let SUID=0;
 const SEASONS={
@@ -1475,8 +1517,109 @@ const STORY=[
  {k:"weather",scene:()=>sceneLand(GD.se),kick:"Quatre saisons",title:"언제 가면 좋을까?",text:()=>{const z=SEASONS[GD.se];return `<b>${z.ko} ${z.m} · ${z.t}</b> ${z.txt}`;},seasons:true},
  {k:"tips",scene:sceneTips,kick:"Avant de partir",title:"도멘 가기 전 3가지",tips:[["quill","도멘은 대부분 예약제예요. 이메일로 미리 연락!"],["tastevin","시음 땐 뱉어도 괜찮아요. 운전자라면 꼭."],["coffee","점심(12–14시)과 일요일엔 쉬는 곳이 많아요."]]}
 ];
+/* ---- optional "더보기" decks: cities / must-know (OX quiz) / local produce (taste collection) ---- */
+const ART={
+ cassis:`<path d="M30 6 C28 18 22 24 16 30 M30 6 C34 18 40 22 46 28 M30 6 V20" stroke="#5a3f2c" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M30 8 C40 0 54 4 56 14 C46 18 36 16 30 8Z" fill="#5f9a3a" ${SW2}/>`+[[16,32],[11,40],[19,42],[14,50],[46,30],[42,38],[50,39],[46,47],[30,24],[26,32],[34,33],[30,41]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#2e1630" stroke="#241e1a" stroke-width="1.5"/><circle cx="${x-1.6}" cy="${y-1.6}" r="1.3" fill="#fff" opacity=".55"/>`).join(""),
+ cow:`<ellipse cx="34" cy="38" rx="22" ry="13" fill="#f6efdc" ${SW2}/><path d="M18 46 V58 M26 48 V58 M42 48 V58 M50 46 V58" stroke="#241e1a" stroke-width="3.2" stroke-linecap="round"/><path d="M56 34 C62 38 62 46 58 48" fill="none" stroke="#241e1a" stroke-width="2"/><ellipse cx="14" cy="30" rx="10" ry="9" fill="#f6efdc" ${SW2}/><ellipse cx="10" cy="35" rx="6" ry="4.5" fill="#e9c6b4" ${SW2}/><path d="M8 22 C4 18 4 14 8 12 M20 22 C24 18 25 14 22 12" fill="none" stroke="#241e1a" stroke-width="2" stroke-linecap="round"/><path d="M8 22 C4 18 4 14 8 12 M20 22 C24 18 25 14 22 12" fill="none" stroke="#efe6d2" stroke-width=".8"/><circle cx="12" cy="28" r="1.4" fill="#241e1a"/><circle cx="18" cy="28" r="1.4" fill="#241e1a"/>`,
+ camera:`<rect x="8" y="20" width="48" height="32" rx="3" fill="#7a4e2e" ${SW2}/><rect x="14" y="14" width="16" height="8" fill="#5a3f2c" ${SW2}/><circle cx="34" cy="36" r="11" fill="#f8f4ea" ${SW2}/><circle cx="34" cy="36" r="6" fill="#241e1a"/><circle cx="32" cy="34" r="1.6" fill="#fff"/><path d="M22 52 L16 62 M46 52 L52 62 M34 52 V62" stroke="#241e1a" stroke-width="2.4" stroke-linecap="round"/>`
+};
+function artSVG(a,x,y,w){const inner=ART[a]||ICONS[a]||"";return `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 64 64">${inner}</svg>`;}
+/* collectible "spotlight" card: sunburst + plate + big icon + ribbon */
+function sceneSpot(o){
+  let s=`<rect width="360" height="240" fill="${o.bg}"/>`;
+  for(let i=0;i<18;i++){const a0=i*Math.PI/9,a1=a0+Math.PI/18,R=320;s+=`<path d="M180 112 L${180+R*Math.cos(a0)} ${112+R*Math.sin(a0)} L${180+R*Math.cos(a1)} ${112+R*Math.sin(a1)}Z" fill="${o.ray}" opacity=".55"/>`;}
+  [[60,50,7],[300,60,9],[90,180,5],[280,176,6],[40,120,4],[322,128,5]].forEach(([x,y,r])=>{s+=`<path d="M${x} ${y-r*2} Q${x} ${y} ${x+r*2} ${y} Q${x} ${y} ${x} ${y+r*2} Q${x} ${y} ${x-r*2} ${y} Q${x} ${y} ${x} ${y-r*2}Z" fill="#fffaf0" opacity=".85"/>`;});
+  s+=`<circle cx="186" cy="118" r="70" fill="#241e1a" opacity=".9"/><circle cx="180" cy="112" r="70" fill="#fffaf0" stroke="#241e1a" stroke-width="3"/><circle cx="180" cy="112" r="60" fill="none" stroke="${o.ray}" stroke-width="2" stroke-dasharray="3 4"/>`;
+  s+=artSVG(o.art,120,52,120);
+  const w=o.label.length*9.4+40;
+  s+=`<path d="M${180-w/2-14} 192 h14 v28 h-14 l8 -14z M${180+w/2+14} 192 h-14 v28 h14 l-8 -14z" fill="#5a1d2a" ${SW2}/><rect x="${180-w/2}" y="186" width="${w}" height="30" rx="4" fill="#8c2a3a" ${SW2}/><text x="180" y="207" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="19" fill="#fffaf0">${o.label}</text>`;
+  if(o.badge) s+=`<g transform="translate(292 44) rotate(10)"><circle r="27" fill="#ecb52a" ${SW2}/><circle r="21" fill="none" stroke="#241e1a" stroke-width="1.2" stroke-dasharray="2 2"/><text y="6" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="600" font-size="${o.badge.length>4?13:18}" fill="#241e1a">${o.badge}</text></g>`;
+  if(o.stamp) s+=`<g transform="translate(84 70) rotate(-14)" opacity=".92"><rect x="-50" y="-17" width="100" height="34" rx="6" fill="none" stroke="#357a5b" stroke-width="3.5"/><text y="7" text-anchor="middle" font-family="Noto Sans KR,sans-serif" font-weight="700" font-size="17" fill="#357a5b" letter-spacing="2">맛봤어요</text></g>`;
+  return s;
+}
+/* small-town skyline builder */
+function sceneCity(c){
+  const id=++SUID,G=190;
+  let s=`<defs><linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sky[0]}"/><stop offset="1" stop-color="${c.sky[1]}"/></linearGradient>${tileDefs(id)}</defs><rect width="360" height="240" fill="url(#sk${id})"/>`;
+  s+=`<circle cx="${c.sunX||300}" cy="46" r="17" fill="${c.sun||"#ecb52a"}" ${SW2}/>`;
+  if(c.back) s+=c.back;
+  s+=`<path d="M0 ${G-30} C60 ${G-52} 130 ${G-40} 200 ${G-50} S320 ${G-40} 360 ${G-46} V${G} H0Z" fill="${c.hill||"#8aa874"}" ${SW2}/>`;
+  if(c.vines) for(let i=0;i<16;i++) s+=`<line x1="${i*24}" y1="${G-40}" x2="${i*24-16}" y2="${G}" stroke="#4f7a3a" stroke-width="3" stroke-dasharray="3 2" opacity=".7"/>`;
+  const roof=r=>r==="t"?`url(#tl${id})`:r;
+  (c.b||[]).forEach(b=>{
+    const [t,x,w,h,r]=b, y=G-h;
+    if(t==="h"){s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${b[5]||"#f1ebdd"}" ${SW2}/><path d="M${x-3} ${y+1} L${x+w/2} ${y-w*.45} L${x+w+3} ${y+1}Z" fill="${roof(r)}" ${SW2}/>`;for(let k=0;k<Math.floor(w/14);k++) s+=`<rect x="${x+5+k*14}" y="${y+8}" width="6" height="8" fill="#ecb52a" stroke="#241e1a" stroke-width="1.3"/>`;}
+    if(t==="f"){s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${b[5]||"#f1ebdd"}" ${SW2}/><path d="M${x-3} ${y} h${w+6} l-4 -8 h${-w+2}z" fill="${roof(r)}" ${SW2}/>`;}
+    if(t==="t"){s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f1ebdd" ${SW2}/>`;
+      if(r==="spire") s+=`<path d="M${x-3} ${y+1} L${x+w/2} ${y-w*1.8} L${x+w+3} ${y+1}Z" fill="url(#tl${id})" ${SW2}/>`;
+      else if(r==="crown"){for(let k=0;k<4;k++) s+=`<rect x="${x-3+k*(w+6)/4}" y="${y-8}" width="${(w+6)/8}" height="9" fill="#f1ebdd" ${SW2}/>`;s+=`<rect x="${x-3}" y="${y-1}" width="${w+6}" height="5" fill="#f1ebdd" ${SW2}/>`;}
+      else if(r==="dome") s+=`<path d="M${x-2} ${y+1} C${x} ${y-w} ${x+w} ${y-w} ${x+w+2} ${y+1}Z" fill="#357a5b" ${SW2}/><path d="M${x+w/2} ${y-w*.75} V${y-w*1.1}" stroke="#241e1a" stroke-width="2"/>`;
+      s+=`<rect x="${x+w/2-3}" y="${y+10}" width="6" height="10" rx="3" fill="#241e1a"/>`;}
+    if(t==="hd"){s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f1ebdd" ${SW2}/><path d="M${x-6} ${y+1} L${x+18} ${y-46} H${x+w-18} L${x+w+6} ${y+1}Z" fill="url(#tl${id})" ${SW2}/>`;for(let k=0;k<4;k++){const dx=x+22+k*((w-44)/3);s+=`<path d="M${dx-8} ${y-12} L${dx} ${y-30} L${dx+8} ${y-12}Z" fill="url(#tl${id})" ${SW2}/>`;}s+=`<path d="M${x+w/2-4} ${y-46} L${x+w/2} ${y-78} L${x+w/2+4} ${y-46}Z" fill="#8c2a3a" ${SW2}/>`;for(let k=0;k<5;k++) s+=`<rect x="${x+8+k*(w-22)/4}" y="${y+10}" width="7" height="12" fill="#ecb52a" stroke="#241e1a" stroke-width="1.3"/>`;}
+  });
+  s+=`<rect y="${G}" width="360" height="${240-G}" fill="${c.ground||"#cdbf9f"}" stroke="#241e1a" stroke-width="2"/>`;
+  if(c.river){s+=`<rect y="${G+8}" width="360" height="${240-G-8}" fill="#7fa7b0" stroke="#241e1a" stroke-width="2"/>`;for(let i=0;i<9;i++) s+=`<path d="M${i*42+8} ${G+24+(i%2)*12} q8 -5 16 0" stroke="#e4f0f0" stroke-width="2" fill="none" stroke-linecap="round"/>`;}
+  if(c.bridge){const n=c.bridge,bw=360/n;let d=`M0 ${G+2} H360 V${G+14} `;for(let i=n-1;i>=0;i--){d+=`H${i*bw+bw-4} V${G+30} a${bw/2-4} ${bw/2-4} 0 0 0 ${-(bw-8)} 0 V${G+14} `;}s+=`<path d="${d}H0Z" fill="#e7dcc4" ${SW2}/>`;}
+  if(c.front) s+=c.front;
+  s+=`<g transform="translate(12 40)"><rect width="${c.fr.length*9+20}" height="26" rx="13" fill="#241e1a"/><text x="10" y="18" font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="16" fill="#ecb52a">${c.fr}</text></g>`;
+  return s;
+}
+const plateArt=(a,x,y,w)=>`<circle cx="${x+w/2}" cy="${y+w/2}" r="${w/2+6}" fill="#fffaf0" ${SW2}/>${artSVG(a,x,y,w)}`;
+const CITIES=[
+ {k:"city_dijon",vk:"dijon",kick:"Dijon",title:"디종 · 공작들의 도시",text:"부르고뉴 공국의 수도. 46m 필리프 르 봉 탑에 오르면 반짝이는 타일 지붕이 한눈에 보여요. 바닥의 부엉이 표지를 따라 걷는 ‘부엉이 길’도 있어요.",
+  info:[["볼거리","공작 궁전 · 부엉이 길"],["맛","머스터드 · 팽 데피스"],["가는 법","파리에서 TGV 약 1시간 40분"]],
+  scene:()=>sceneCity({fr:"Dijon",sky:["#9cc7d6","#eef2e6"],hill:"#a9bf7c",b:[["h",14,46,40,"t"],["f",64,96,52,"#8c2a3a"],["t",150,30,104,"crown"],["t",210,22,60,"spire"],["h",244,50,44,"t"],["h",300,44,36,"#8c2a3a"]],front:plateArt("owl",22,176,44)+plateArt("mustard",292,180,40)})},
+ {k:"city_beaune",vk:"beaune",kick:"Beaune",title:"본 · 와인의 수도",text:"1443년 세운 자선 병원 오텔 디유의 색색 지붕이 이 도시의 얼굴이에요. 땅 밑으로 이어진 와인 저장고(카브) 투어도 꼭 해 보세요.",
+  info:[["볼거리","오텔 디유 · 카브 투어"],["맛","시음장에서 와인 비교"],["가는 법","디종에서 기차 약 25분"]],
+  scene:()=>sceneCity({fr:"Beaune",sky:["#f0cc8a","#f8ead0"],hill:"#c9b07a",vines:true,b:[["h",10,40,34,"#8c2a3a"],["hd",64,210,62],["h",300,50,40,"t"]],front:`<svg x="18" y="176" width="90" height="64" viewBox="0 4 64 52">${ICONS.barrels||""}</svg>`})},
+ {k:"city_nuits",vk:"nuits",kick:"Nuits-Saint-Georges",title:"뉘생조르주 · 카시스의 마을",text:"코트 드 뉘라는 이름이 이 마을에서 나왔어요. 옛 종탑이 선 작은 광장을 지나, 블랙커런트 박물관 ‘카시시움’에서 진한 카시스를 맛봐요.",
+  info:[["볼거리","옛 종탑 · 카시시움"],["맛","크렘 드 카시스"],["가는 법","본에서 차로 약 20분"]],
+  scene:()=>sceneCity({fr:"Nuits-Saint-Georges",sky:["#b8d4c8","#f1f0e2"],hill:"#7f9f5a",vines:true,b:[["h",30,52,44,"#8c2a3a"],["t",140,34,96,"dome"],["h",92,44,36,"t"],["h",192,56,46,"t"],["h",262,48,38,"#b5823a"]],front:plateArt("cassis",296,178,44)})},
+ {k:"city_chablis",vk:"chablis",kick:"Chablis",title:"샤블리 · 북쪽의 화이트 마을",text:"스랭 강가의 조용한 마을. 7개 그랑크뤼 밭이 마을 바로 건너편 언덕에 모여 있어요. 차가운 샤블리 한 잔에 굴을 곁들여 보세요.",
+  info:[["볼거리","그랑크뤼 언덕 전망"],["맛","샤블리 + 굴"],["가는 법","파리에서 차로 약 2시간"]],
+  scene:()=>sceneCity({fr:"Chablis",sky:["#a9cbe0","#f0f4ee"],hill:"#9dbb6e",vines:true,river:true,bridge:4,b:[["h",40,48,40,"#8c2a3a"],["t",120,30,82,"spire"],["h",170,60,44,"#b5823a"],["h",254,44,36,"#8c2a3a"]],front:plateArt("oyster",292,192,38)})},
+ {k:"city_chalon",kick:"Chalon-sur-Saône",title:"샬롱쉬르손 · 사진이 태어난 곳",text:"사진을 발명한 니세포르 니엡스의 고향이에요. 손 강의 섬 생 로랑과 나무 기둥 집이 늘어선 옛 골목을 걸어 보세요.",
+  info:[["볼거리","니엡스 박물관 · 생 로랑 섬"],["맛","메르퀴레 · 륄리 와인"],["가는 법","본에서 기차 약 20분"]],
+  scene:()=>sceneCity({fr:"Chalon-sur-Saône",sky:["#c9d7e0","#f2f0e8"],hill:"#a8a07a",river:true,b:[["h",12,40,46,"#8c2a3a","#e9c79a"],["h",56,36,52,"#241e1a","#cfe1d0"],["t",104,30,92,"spire"],["h",150,40,48,"#b5823a","#f2d6d0"],["f",200,70,40,"#8c2a3a"],["h",282,46,44,"t"]],front:plateArt("camera",26,180,40)})},
+ {k:"city_macon",kick:"Mâcon",title:"마콩 · 마코네의 관문",text:"손 강을 건너는 오래된 생 로랑 다리와 시인 라마르틴의 도시. 차로 20분이면 솔뤼트레 바위와 푸이퓌세 포도밭이 펼쳐져요.",
+  info:[["볼거리","생 로랑 다리 · 솔뤼트레 바위"],["맛","푸이퓌세 · 마콩 빌라주"],["가는 법","파리에서 TGV 약 1시간 40분"]],
+  scene:()=>sceneCity({fr:"Mâcon",sky:["#f3c9a0","#fbeedd"],sun:"#e8892a",sunX:250,hill:"#b9a46a",river:true,bridge:6,back:`<path d="M170 140 L220 92 C240 84 262 90 280 112 L320 150 Z" fill="#cdbf9f" ${SW2}/><path d="M220 92 L232 140" stroke="#241e1a" stroke-width="1.4"/>`,b:[["f",20,50,40,"#d9773a"],["t",80,28,76,"spire"],["f",118,56,34,"#d9773a"],["f",290,60,38,"#d9773a"]]})}
+];
+const KNOW=[
+ {k:"know_hoteldieu",kick:"Hôtel-Dieu · 1443",title:"오텔 디유",text:"1443년 니콜라 롤랭이 가난한 사람들을 위해 세운 병원이에요. 반짝이는 색 타일 지붕은 부르고뉴의 상징이 됐어요.",q:"오텔 디유는 원래 와인 저장고로 지어졌다?",a:false,why:"가난한 환자를 위한 무료 병원이었어요. 1971년까지 실제 병원으로 쓰였어요.",scene:()=>sceneSpot({bg:"#357a5b",ray:"#ecb52a",art:"roof",label:"Hôtel-Dieu",badge:"1443"})},
+ {k:"know_auction",kick:"Vente des Vins · 1859",title:"오스피스 드 본 경매",text:"해마다 11월 셋째 일요일, 오스피스(병원)가 가진 밭의 와인을 경매해 병원 운영에 써요. 1859년부터 이어진 자선 경매예요.",q:"옛날에는 촛불이 꺼지면 낙찰되는 경매였다?",a:true,why:"‘촛불 경매’였어요. 게임 속 11월 경매도 이 방식으로 즐길 수 있어요.",scene:()=>sceneSpot({bg:"#8c2a3a",ray:"#c9632a",art:"barrel",label:"Hospices de Beaune",badge:"1859"})},
+ {k:"know_tastevin",kick:"Chevaliers du Tastevin · 1934",title:"타스트뱅 기사단",text:"1934년 뉘생조르주에서 부르고뉴 와인을 알리려고 만든 모임이에요. 지금은 클로 드 부조 성에서 성대한 만찬을 열어요.",q:"‘타스트뱅’은 은으로 만든 작은 시음 잔이다?",a:true,why:"어두운 카브의 촛불 아래서 와인 색을 잘 보도록 바닥이 울퉁불퉁하게 만들어졌어요.",scene:()=>sceneSpot({bg:"#241e1a",ray:"#5a4f45",art:"tastevin",label:"Tastevin",badge:"1934"})},
+ {k:"know_domaine",kick:"Domaine · Maison",title:"도멘과 메종",text:"라벨의 Domaine은 직접 포도를 길러 만든 와인, Maison(네고시앙)은 포도나 와인을 사들여 만든 와인이에요.",q:"Maison이라고 적힌 와인은 품질이 낮다?",a:false,why:"아니에요! 유명한 메종도 많아요. 스타일이 다를 뿐, 둘 다 좋은 와인이 있어요.",scene:()=>sceneSpot({bg:"#c99418",ray:"#f2d470",art:"manor",label:"Domaine · Maison"})},
+ {k:"know_monopole",kick:"Monopole",title:"밭 하나, 주인 여럿",text:"밭 하나를 한 도멘이 통째로 가지면 ‘모노폴’. 로마네콩티가 대표적이에요. 하지만 대부분의 밭은 여러 주인이 나눠 가져요.",q:"클로 드 부조 밭(약 50ha)은 주인이 한 명이다?",a:false,why:"주인이 80명이 넘어요. 같은 밭 이름이라도 생산자 이름을 꼭 확인하세요.",scene:()=>sceneSpot({bg:"#6f9a4a",ray:"#cfe1a8",art:"field2",label:"Clos de Vougeot",badge:"80+"})},
+ {k:"know_kir",kick:"Kir · Dijon",title:"키르, 시장님의 칵테일",text:"디종 시장이었던 사제 펠릭스 키르가 손님에게 즐겨 대접해 이름이 붙은 식전주예요. 알리고테 화이트에 크렘 드 카시스를 섞어요.",q:"키르에 화이트 대신 샴페인을 넣으면 ‘키르 루아얄’이다?",a:true,why:"맞아요. 부르고뉴에서는 크레망 드 부르고뉴로 만들기도 해요.",scene:()=>sceneSpot({bg:"#5a1d2a",ray:"#8c2a3a",art:"kir",label:"Kir"})}
+];
+const TASTE=[
+ {k:"taste_mustard",kick:"Moutarde",title:"머스터드",text:"디종 머스터드는 원래 덜 익은 포도즙(베르쥐)으로 만들었어요. 본의 머스터드 공방에서는 씨앗을 갈아 직접 만들어 볼 수 있어요.",info:[["어디서","본 · 팔로 머스터드 공방"],["함께","소시지 · 구운 고기"]],sp:{bg:"#ecb52a",ray:"#f6d98a",art:"mustard",label:"Moutarde"}},
+ {k:"taste_cassis",kick:"Crème de Cassis",title:"크렘 드 카시스",text:"블랙커런트(까막까치밥나무 열매)를 술에 담가 만든 진한 리큐어. 키르의 비밀 재료예요.",info:[["어디서","뉘생조르주 · 카시시움"],["제철","열매 수확은 7월"]],sp:{bg:"#4a1f3a",ray:"#7a3a5a",art:"cassis",label:"Cassis"}},
+ {k:"taste_epoisses",kick:"Époisses",title:"에푸아스 치즈",text:"포도 찌꺼기 브랜디(마르 드 부르고뉴)로 겉을 닦으며 숙성한 치즈. 냄새는 강해도 속은 크림처럼 부드러워요.",info:[["어디서","에푸아스 마을 치즈 가게"],["함께","진한 레드 · 바게트"]],sp:{bg:"#d08a2c",ray:"#ecb52a",art:"epoisses",label:"Époisses"}},
+ {k:"taste_charolais",kick:"Bœuf Charolais",title:"샤롤레 소고기",text:"새하얀 털의 샤롤레 소. 레드 와인에 푹 끓인 뵈프 부르기뇽이 바로 이 고기로 만들어져요.",info:[["어디서","샤롤 · 브리오네 지역"],["맛보기","뵈프 부르기뇽 · 스테이크"]],sp:{bg:"#6f9a4a",ray:"#a9c27a",art:"cow",label:"Charolais"}},
+ {k:"taste_bresse",kick:"Volaille de Bresse",title:"브레스 닭",text:"파란 발, 흰 깃털, 빨간 볏. 프랑스 국기 색을 닮은 원산지 보호(AOP) 닭이에요. 크림 소스와 찰떡이에요.",info:[["어디서","루앙 월요일 장터"],["축제","12월 ‘글로리외즈 드 브레스’"]],sp:{bg:"#3d6b8a",ray:"#8fb8d0",art:"bresse",label:"Bresse"}},
+ {k:"taste_pain",kick:"Pain d'épices",title:"팽 데피스",text:"꿀과 향신료를 듬뿍 넣은 디종의 빵. 1796년 문을 연 ‘뮐로 에 프티장’이 가장 유명해요.",info:[["어디서","디종 · 뮐로 에 프티장"],["함께","커피 · 푸아그라"]],sp:{bg:"#b5823a",ray:"#e0b070",art:"spicebread",label:"Pain d'épices"}},
+ {k:"taste_truffe",kick:"Truffe de Bourgogne",title:"부르고뉴 트뤼프",text:"가을에만 나는 부르고뉴 트뤼프(9–12월). 개와 함께 숲에서 트뤼프를 찾는 사냥 체험도 할 수 있어요.",info:[["제철","9–12월"],["체험","트뤼프 사냥 투어"]],sp:{bg:"#5a3f2c",ray:"#8a6a4a",art:"truffe",label:"Truffe"}}
+];
+TASTE.forEach(t=>t.scene=()=>sceneSpot(Object.assign({},t.sp,{stamp:!!(S&&S.tasted&&S.tasted[t.k])})));
+const DECKS={
+ main:{ko:"부르고뉴 알기",list:STORY},
+ cities:{ko:"주요 도시",fr:"Les villes",icon:"palace",list:CITIES,sub:"디종 · 본 · 샤블리 등 6곳"},
+ know:{ko:"꼭 알아야 할 것",fr:"À savoir",icon:"tastevin",list:KNOW,sub:"OX 퀴즈 6문제"},
+ taste:{ko:"꼭 맛볼 특산품",fr:"Saveurs",icon:"epoisses",list:TASTE,sub:"맛 도감 7가지"}
+};
+function deckScore(d){if(d==="know") return `${KNOW.filter(x=>GD.ox[x.k]!==undefined&&GD.ox[x.k]===x.a).length} / ${KNOW.length} 정답`;if(d==="taste") return `${TASTE.filter(x=>S&&S.tasted&&S.tasted[x.k]).length} / ${TASTE.length} 맛봄`;return `${CITIES.length}곳`;}
+function menuHTML(){
+  return `<div class="st st-menu">
+   <div class="mn-head"><small>Pour aller plus loin</small><h3>더 알고 싶다면</h3><p>궁금한 카드만 골라 보세요. 몰라도 게임은 할 수 있어요.</p></div>
+   ${["cities","know","taste"].map(d=>{const D=DECKS[d];return `<button class="mn-card" data-deck="${d}"><span class="mn-ic">${icon(D.icon)}</span><span class="mn-t"><small>${D.fr}</small><b>${D.ko}</b><span>${D.sub}</span></span><em>${deckScore(d)}</em></button>`;}).join("")}
+   <div class="st-nav"><button class="btn ghost" data-menu="close">돌아가기</button><button class="btn red" data-st="map">와인 지도 보기</button></div>
+  </div>`;
+}
 function storyHTML(){
-  const i=GD.sl,st=STORY[i],last=i===STORY.length-1;
+  if(GD.menu) return menuHTML();
+  const D=DECKS[GD.deck],L=D.list,i=GD.sl,st=L[i],last=i===L.length-1,main=GD.deck==="main";
   const photo=GUIDE_PHOTOS[st.k];
   const txt=typeof st.text==="function"?st.text():st.text||"";
   let extra="";
@@ -1484,15 +1627,39 @@ function storyHTML(){
   if(st.seasons) extra=`<div class="st-seas" role="group" aria-label="계절 고르기">${Object.keys(SEASONS).map(k=>`<button data-se="${k}" aria-pressed="${GD.se===k}">${SEASONS[k].ko}<small>${SEASONS[k].t}</small></button>`).join("")}</div>`;
   if(st.tips) extra=`<ul class="st-tips">${st.tips.map(([ic,t])=>`<li>${icon(ic)}<span>${t}</span></li>`).join("")}</ul>`;
   if(st.k==="grades") extra=`<div class="st-seas" role="group" aria-label="등급 고르기">${GRADES.map((g,j)=>`<button data-gr="${j}" aria-pressed="${GD.gr===j}">${g[1]}</button>`).join("")}</div>`;
-  const nextLabel=last?"와인 지도 보기":"다음";
+  if(st.info) extra=`<dl class="st-info">${st.info.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
+  if(st.vk) extra+=`<button class="st-link" data-cmap="${st.vk}">${MAPICON}와인 지도에서 위치 보기</button>`;
+  if(st.q){const ans=GD.ox[st.k];const done=ans!==undefined,ok=ans===st.a;
+    extra=`<div class="st-ox"><p class="oxq"><span>OX</span>${st.q}</p>${done?`<p class="oxr ${ok?"ok":"no"}"><b>${ok?"정답!":"아쉬워요"}</b> 답은 ${st.a?"O":"X"}. ${st.why}</p>`:`<div class="oxb"><button data-ox="1" aria-label="O, 맞다">O</button><button data-ox="0" aria-label="X, 아니다">X</button></div>`}</div>`;}
+  if(GD.deck==="taste"){const on=!!(S&&S.tasted&&S.tasted[st.k]);extra+=`<button class="st-taste${on?" on":""}" data-taste="${st.k}" aria-pressed="${on}">${on?"✓ 맛봤어요 · 도감에 기록됨":"＋ 맛봤어요 (도감에 기록)"}</button>`;}
+  if(main&&last) extra+=`<button class="st-more" data-menu="open"><b>＋ 더보기</b><span>주요 도시 · 꼭 알아야 할 것 · 특산품</span></button>`;
+  const left=i?`<button class="btn ghost" data-st="prev">이전</button>`:main?`<button class="btn ghost" data-st="skip">${GD.mode==="first"?"건너뛰기":"닫기"}</button>`:`<button class="btn ghost" data-menu="open">목록</button>`;
+  const nextLabel=!last?"다음":main?"와인 지도 보기":"목록으로";
   return `<div class="st">
-   <div class="st-prog">${STORY.map((_,j)=>`<button data-sl="${j}" class="${j<=i?"on":""}" aria-label="${j+1}번째 장면"></button>`).join("")}</div>
-   <div class="st-scene" id="stScene"><svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${st.title}">${st.scene()}</svg>${photo?`<img src="${photo}" alt="" onerror="this.remove()">`:""}<span class="st-n">${i+1} / ${STORY.length}</span></div>
+   <div class="st-prog">${!main?`<button class="st-back" data-menu="open" aria-label="더보기 목록">‹ ${D.ko}</button>`:""}${L.map((_,j)=>`<button data-sl="${j}" class="${j<=i?"on":""}" aria-label="${j+1}번째 장면"></button>`).join("")}${main?`<button class="st-plus" data-menu="open">더보기 ＋</button>`:""}</div>
+   <div class="st-scene" id="stScene"><svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${st.title}">${st.scene()}</svg>${photo?`<img src="${photo}" alt="" onerror="this.remove()">`:""}<span class="st-n">${i+1} / ${L.length}</span></div>
    <div class="st-txt" aria-live="polite"><small>${st.kick}</small><h3>${st.title}</h3>${txt?`<p>${txt}</p>`:""}${extra}</div>
-   <div class="st-nav">${i?`<button class="btn ghost" data-st="prev">이전</button>`:`<button class="btn ghost" data-st="skip">${GD.mode==="first"?"건너뛰기":"닫기"}</button>`}<button class="btn red" data-st="next">${nextLabel}</button></div>
+   <div class="st-nav">${left}<button class="btn red" data-st="next">${nextLabel}</button></div>
   </div>`;
 }
-function stGo(n){GD.sl=Math.max(0,Math.min(STORY.length-1,n));drawGuide();}
+function stGo(n){if(GD.menu)return;const L=DECKS[GD.deck].list;GD.sl=Math.max(0,Math.min(L.length-1,n));drawGuide();}
+function stNav(a){
+  const L=DECKS[GD.deck].list;
+  if(a==="prev") return stGo(GD.sl-1);
+  if(a==="skip") return closeGuide();
+  if(a==="map"){GD.menu=false;GD.tab="map";drawGuide();$("gdBody").scrollTop=0;return;}
+  if(GD.sl<L.length-1) return stGo(GD.sl+1);
+  if(GD.deck==="main"){GD.tab="map";drawGuide();$("gdBody").scrollTop=0;}
+  else {GD.menu=true;drawGuide();}
+}
+function stClick(e){
+  const dk=e.target.closest("[data-deck]"); if(dk){GD.deck=dk.dataset.deck;GD.sl=0;GD.menu=false;drawGuide();$("gdBody").scrollTop=0;return true;}
+  const mn=e.target.closest("[data-menu]"); if(mn){if(mn.dataset.menu==="open"){GD.menu=true;}else{GD.menu=false;GD.deck="main";GD.sl=STORY.length-1;}drawGuide();$("gdBody").scrollTop=0;return true;}
+  const ox=e.target.closest("[data-ox]"); if(ox){const st=DECKS[GD.deck].list[GD.sl];GD.ox[st.k]=ox.dataset.ox==="1";drawGuide();return true;}
+  const ts=e.target.closest("[data-taste]"); if(ts){S.tasted=S.tasted||{};S.tasted[ts.dataset.taste]=!S.tasted[ts.dataset.taste];save();drawGuide();return true;}
+  const cm=e.target.closest("[data-cmap]"); if(cm){GD.tab="map";drawGuide();wmSelect(cm.dataset.cmap);$("gdBody").scrollTop=0;return true;}
+  return false;
+}
 
 function wmSVG(){
   const key=GD.view, v=WM_VIEWS[key], k=wmK(v), H=Math.round((v.lat0-v.lat1)*k);
@@ -1586,7 +1753,7 @@ function wmSelect(n){
   const info=$("wmInfo"); info&&info.scrollIntoView&&info.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function openGuide(tab,k,mode){
-  GD.tab=tab||"info"; GD.mode=mode||"view"; if(GD.tab==="info") GD.sl=0; GD.ret=document.activeElement;
+  GD.tab=tab||"info"; GD.mode=mode||"view"; if(GD.tab==="info"){GD.sl=0;GD.deck="main";GD.menu=false;} GD.ret=document.activeElement;
   if(k){GD.k=k;GD.view=(k==="chablis"||k==="pouilly"||k==="mercurey")?"all":"cote";}
   $("guide").hidden=false; drawGuide(); $("gdBody").scrollTop=0; $("gdClose").focus();
 }
@@ -1605,7 +1772,8 @@ $("guide").addEventListener("click",e=>{
   const vv=e.target.closest("[data-wv]"); if(vv){GD.view=vv.dataset.wv;drawGuide();return;}
   if(e.target.closest("#wmZoom")){GD.view="cote";drawGuide();return;}
   const st=e.target.closest("[data-st]");
-  if(st){const a=st.dataset.st;if(a==="prev")stGo(GD.sl-1);else if(a==="skip")closeGuide();else if(GD.sl<STORY.length-1)stGo(GD.sl+1);else{GD.tab="map";drawGuide();$("gdBody").scrollTop=0;}return;}
+  if(st){stNav(st.dataset.st);return;}
+  if(stClick(e)) return;
   const sl=e.target.closest("[data-sl]"); if(sl){stGo(+sl.dataset.sl);return;}
   const se=e.target.closest("[data-se]"); if(se){GD.se=se.dataset.se;drawGuide();return;}
   const gr=e.target.closest("[data-gr]"); if(gr){GD.gr=+gr.dataset.gr;drawGuide();return;}
