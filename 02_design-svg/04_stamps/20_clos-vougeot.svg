@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 120 120" aria-label="Clos de Vougeot 스탬프">
+   <defs><path id="pbu2itv" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0"/>
+   <filter id="fpbu2itv" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.1411764705882353 0 0 0 0 0.11764705882352941 0 0 0 0 0.10196078431372549 -0.3 -0.59 -0.11 1 0"/></filter></defs>
+   <circle cx="60" cy="60" r="55" fill="none" stroke="#241e1a" stroke-width="3.5"/>
+   <circle cx="60" cy="60" r="47" fill="none" stroke="#241e1a" stroke-width="1.2"/>
+   <text font-family="Noto Sans KR" font-size="9" font-weight="700" fill="#241e1a" letter-spacing="2"><textPath href="#pbu2itv" startOffset="0">BOURGOGNE · CÔTE D'OR · CLIMATS ·</textPath></text>
+   <svg x="42" y="18" width="36" height="36" viewBox="0 0 64 64" filter="url(#fpbu2itv)"><path d="M32 26 L24 6 M32 26 L40 6" stroke="#8c2a3a" stroke-width="3.5"/><path d="M32 26 L28 6 M32 26 L36 6" stroke="#ecb52a" stroke-width="2"/><ellipse cx="30" cy="38" rx="22" ry="10" fill="#cfd3d6" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="30" cy="36" rx="15" ry="5.5" fill="#8c2a3a"/><circle cx="55" cy="36" r="5" fill="none" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="35" r="1.6" fill="#e9b0b8"/></svg>
+   <text x="60" y="70" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="600" font-size="11.5" fill="#241e1a">Clos de Vougeot</text>
+   <text x="60" y="84" text-anchor="middle" font-family="Noto Sans KR" font-size="9.5" font-weight="700" fill="#241e1a">만찬 · 11월</text>
+  </svg>

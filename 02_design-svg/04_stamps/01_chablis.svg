@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 120 120" aria-label="Chablis 스탬프">
+   <defs><path id="pgx9z4x" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0"/>
+   <filter id="fpgx9z4x" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.20784313725490197 0 0 0 0 0.47843137254901963 0 0 0 0 0.3568627450980392 -0.3 -0.59 -0.11 1 0"/></filter></defs>
+   <circle cx="60" cy="60" r="55" fill="none" stroke="#357a5b" stroke-width="3.5"/>
+   <circle cx="60" cy="60" r="47" fill="none" stroke="#357a5b" stroke-width="1.2"/>
+   <text font-family="Noto Sans KR" font-size="9" font-weight="700" fill="#357a5b" letter-spacing="2"><textPath href="#pgx9z4x" startOffset="0">BOURGOGNE · CÔTE D'OR · CLIMATS ·</textPath></text>
+   <svg x="42" y="18" width="36" height="36" viewBox="0 0 64 64" filter="url(#fpgx9z4x)"><path d="M16 48 C6 32 16 10 36 10 C52 10 58 26 48 38 C40 47 28 52 16 48Z" fill="#eee8da" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 42 C18 32 24 20 36 18 M28 44 C26 34 32 24 42 22 M36 42 C36 34 42 28 48 28" fill="none" stroke="#241e1a" stroke-width="1.8"/><circle cx="12" cy="54" r="3" fill="#b5823a"/><circle cx="52" cy="52" r="2.5" fill="#b5823a"/></svg>
+   <text x="60" y="70" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="600" font-size="14" fill="#357a5b">Chablis</text>
+   <text x="60" y="84" text-anchor="middle" font-family="Noto Sans KR" font-size="9.5" font-weight="700" fill="#357a5b">BOURGOGNE</text>
+  </svg>

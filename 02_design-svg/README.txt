@@ -1,0 +1,30 @@
+부르고뉴 와인 여권 · 디자인 원본 (SVG) · 베이지-브라운 · 밝은 머스터드 (밝은 머스터드 톤)
+  Limestone   #eee8da   바탕 (베이지)
+  Card        #f8f4ea   카드
+  Ink         #241e1a   선·글자
+  Pinot red   #8c2a3a   포인트
+  Glaze green #357a5b   초록
+  Mustard     #ecb52a   노랑
+06_map        그랑크뤼 길 지도 전체
+07_village_cards  마을 카드 15장 (390px 폭) · 처음 보이는 간결한 화면
+                  상징 그림 · 마을 이름(누르면 이야기) · 한 줄 소개 · 와인 스타일
+                  와이너리: 한글(영문) 이름 + 한 줄 소개 · 주변 명소: 이름 + 한 줄 설명 + 지도 버튼
+                  레스토랑은 이름과 미슐랭 별만 보이고, 누르면 설명이 열려요
+                  레이어: band / header / story-toggle / wineries / sights / restaurants / map-button / dish
+08_ui_icons   지도 핀, 하단 탭 아이콘 4종
+09_quiz_icons 퀴즈 보기마다 다른 아이콘 (요리·인물·연도·품종 등), 정답·오답 표시, 와인 글라스
+10_sight_icons 주변 명소 20곳 아이콘
+11_restaurant_icons 미슐랭 1·2·3스타 셰프 모자
+
+팔레트 (밝은 머스터드 톤)
+  Limestone   #eee8da   바탕 (베이지)
+  Card        #f8f4ea   카드
+  Ink         #241e1a   선·글자
+  Pinot red   #8c2a3a   포인트
+  Glaze green #357a5b   초록
+  Mustard     #ecb52a   노랑
+
+편집 팁
+- 모든 아이콘은 64x64 기준, 외곽선 두께 2.5입니다.
+- 글자는 Cormorant Garamond, Noto Sans KR, Gowun Dodum 폰트를 씁니다 (Google Fonts 무료).
+- 스탬프는 SVG 필터로 그림을 한 가지 잉크색으로 바꿉니다. Figma에서는 필터가 무시될 수 있으니 그림 레이어 색을 잉크색으로 바꿔 주세요.

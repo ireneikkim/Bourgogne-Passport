@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 120 120" aria-label="Grands Jours 스탬프">
+   <defs><path id="p9l2u1f" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0"/>
+   <filter id="fp9l2u1f" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.20784313725490197 0 0 0 0 0.47843137254901963 0 0 0 0 0.3568627450980392 -0.3 -0.59 -0.11 1 0"/></filter></defs>
+   <circle cx="60" cy="60" r="55" fill="none" stroke="#357a5b" stroke-width="3.5"/>
+   <circle cx="60" cy="60" r="47" fill="none" stroke="#357a5b" stroke-width="1.2"/>
+   <text font-family="Noto Sans KR" font-size="9" font-weight="700" fill="#357a5b" letter-spacing="2"><textPath href="#p9l2u1f" startOffset="0">BOURGOGNE · CÔTE D'OR · CLIMATS ·</textPath></text>
+   <svg x="42" y="18" width="36" height="36" viewBox="0 0 64 64" filter="url(#fp9l2u1f)"><path d="M4 14 H20 C20 30 17 34 12 34 C7 34 4 30 4 14Z" fill="#fffaf0" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M4.4 28.6 H19.6 C19 30 16 33 12 33 C8 33 5 30 4.4 28.6Z" fill="#8c2a3a"/><path d="M12 34 V50 M6 52 H18" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 14 H40 C40 30 37 34 32 34 C27 34 24 30 24 14Z" fill="#fffaf0" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M24.4 24.1 H39.6 C39 30 36 33 32 33 C28 33 25 30 24.4 24.1Z" fill="#8c2a3a"/><path d="M32 34 V50 M26 52 H38" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 14 H60 C60 30 57 34 52 34 C47 34 44 30 44 14Z" fill="#fffaf0" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M44.4 18.700000000000003 H59.6 C59 30 56 33 52 33 C48 33 45 30 44.4 18.700000000000003Z" fill="#8c2a3a"/><path d="M52 34 V50 M46 52 H58" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+   <text x="60" y="70" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="600" font-size="14" fill="#357a5b">Grands Jours</text>
+   <text x="60" y="84" text-anchor="middle" font-family="Noto Sans KR" font-size="9.5" font-weight="700" fill="#357a5b">박람회 · 3월</text>
+  </svg>

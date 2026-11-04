@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<title>키르</title>
+<path d="M18 10 H46 C46 30 40 36 32 36 C24 36 18 30 18 10Z" fill="#b0274a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M18 10 H46" stroke="#241e1a" stroke-width="2.5"/>
+<path d="M20 16 H44" stroke="#f0b6c4" stroke-width="2"/>
+<path d="M32 36 V52 M22 54 H42" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="48" cy="12" r="4" fill="#3b1830"/>
+</svg>

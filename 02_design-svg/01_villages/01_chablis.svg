@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<title>Chablis · 샤블리</title>
+<path d="M16 48 C6 32 16 10 36 10 C52 10 58 26 48 38 C40 47 28 52 16 48Z" fill="#eee8da" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M22 42 C18 32 24 20 36 18 M28 44 C26 34 32 24 42 22 M36 42 C36 34 42 28 48 28" fill="none" stroke="#241e1a" stroke-width="1.8"/>
+<circle cx="12" cy="54" r="3" fill="#b5823a"/>
+<circle cx="52" cy="52" r="2.5" fill="#b5823a"/>
+</svg>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<title>La Paulée de Meursault</title>
+<path d="M6 54 H58" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M14 54 V26 C14 20 18 18 18 12 V4 h6 V12 C24 18 28 20 28 26 V54Z" fill="#8c2a3a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="15" y="32" width="12" height="10" fill="#fffaf0"/>
+<path d="M34 54 V28 C34 22 38 20 38 14 V6 h6 V14 C44 20 48 22 48 28 V54Z" fill="#357a5b" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="35" y="34" width="12" height="10" fill="#fffaf0"/>
+<path d="M50 36 H60 C60 44 58 46 55 46 C52 46 50 44 50 36Z M55 46 V54" fill="#f6e7a4" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 120 120" aria-label="Vougeot 스탬프">
+   <defs><path id="pouuh9q" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0"/>
+   <filter id="fpouuh9q" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.1411764705882353 0 0 0 0 0.11764705882352941 0 0 0 0 0.10196078431372549 -0.3 -0.59 -0.11 1 0"/></filter></defs>
+   <circle cx="60" cy="60" r="55" fill="none" stroke="#241e1a" stroke-width="3.5"/>
+   <circle cx="60" cy="60" r="47" fill="none" stroke="#241e1a" stroke-width="1.2"/>
+   <text font-family="Noto Sans KR" font-size="9" font-weight="700" fill="#241e1a" letter-spacing="2"><textPath href="#pouuh9q" startOffset="0">BOURGOGNE · CÔTE D'OR · CLIMATS ·</textPath></text>
+   <svg x="42" y="18" width="36" height="36" viewBox="0 0 64 64" filter="url(#fpouuh9q)"><path d="M6 50 V38 h52 V50" fill="#eee8da" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 44 h8 M22 44 h8 M34 44 h8 M46 44 h8" stroke="#357a5b" stroke-width="3" stroke-linecap="round"/><rect x="22" y="20" width="20" height="18" fill="#fffaf0" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 21 L32 9 L45 21Z" fill="#8c2a3a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="29" y="28" width="6" height="10" fill="#241e1a"/><path d="M4 54 h56" stroke="#241e1a" stroke-width="2.5"/></svg>
+   <text x="60" y="70" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="600" font-size="14" fill="#241e1a">Vougeot</text>
+   <text x="60" y="84" text-anchor="middle" font-family="Noto Sans KR" font-size="9.5" font-weight="700" fill="#241e1a">BOURGOGNE</text>
+  </svg>

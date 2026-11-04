@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<title>Gevrey-Chambertin · 주브레샹베르탱</title>
+<path d="M6 42 Q32 6 58 42 Q32 34 6 42Z" fill="#241e1a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="32" cy="28" r="5" fill="#fffaf0" stroke="#8c2a3a" stroke-width="3"/>
+<circle cx="32" cy="28" r="1.8" fill="#2b4c9b"/>
+<path d="M14 50 h36" stroke="#ecb52a" stroke-width="3" stroke-linecap="round"/>
+</svg>

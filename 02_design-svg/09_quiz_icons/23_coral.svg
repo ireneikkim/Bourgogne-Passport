@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<path d="M32 58 V40 M32 44 C24 38 20 30 22 20 M32 42 C40 36 44 28 42 16 M22 28 C16 26 12 20 12 14 M42 26 C48 24 52 18 52 12 M32 40 V22" stroke="#e8735a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M32 58 V40 M32 44 C24 38 20 30 22 20 M32 42 C40 36 44 28 42 16 M22 28 C16 26 12 20 12 14 M42 26 C48 24 52 18 52 12 M32 40 V22" stroke="#241e1a" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-dasharray="1 4"/><path d="M8 58 H56" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="44" r="3" fill="#7fc3d6" stroke="#241e1a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="14" cy="40" r="2" fill="#7fc3d6" stroke="#241e1a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

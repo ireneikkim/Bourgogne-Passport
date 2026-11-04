@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<title>Hospices de Beaune</title>
+<path d="M12 18 C8 30 8 42 12 54 H44 C48 42 48 30 44 18Z" fill="#b5823a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M10 26 H46 M10 46 H46" stroke="#241e1a" stroke-width="3"/>
+<ellipse cx="28" cy="18" rx="16" ry="4" fill="#d6a35e" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="40" y="6" width="18" height="9" rx="2" fill="#241e1a" transform="rotate(30 49 10)"/>
+<path d="M46 14 L36 32" stroke="#241e1a" stroke-width="3.5" stroke-linecap="round"/>
+<text x="28" y="40" text-anchor="middle" font-size="7" font-weight="700" font-family="Noto Sans KR" fill="#fffaf0">HOSPICES</text>
+</svg>

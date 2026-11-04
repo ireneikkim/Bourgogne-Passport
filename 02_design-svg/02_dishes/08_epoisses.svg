@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<title>에푸아스</title>
+<ellipse cx="32" cy="42" rx="26" ry="10" fill="#b5823a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M6 42 V48 C6 54 18 58 32 58 C46 58 58 54 58 48 V42" fill="#8d5f23" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="32" cy="34" rx="22" ry="8" fill="#d9792b" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M10 34 V40 C10 44 20 47 32 47 C44 47 54 44 54 40 V34" fill="#c4641e" stroke="#241e1a" stroke-width="2"/>
+<path d="M22 32 q4 -3 8 0 M36 31 q4 -2 7 1" stroke="#a54d12" stroke-width="1.6" fill="none"/>
+</svg>

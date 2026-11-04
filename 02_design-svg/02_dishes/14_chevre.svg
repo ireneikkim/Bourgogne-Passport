@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<title>샤롤레 염소 치즈</title>
+<path d="M9 40 V50 C9 53 27 53 27 50 V40" fill="#f5f1e6" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="18" cy="40" rx="9" ry="3.5" fill="#fbf8ef" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M29 34 V44 C29 47 47 47 47 44 V34" fill="#f5f1e6" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="38" cy="34" rx="9" ry="3.5" fill="#fbf8ef" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M37 48 V58 C37 61 55 61 55 58 V48" fill="#f5f1e6" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="46" cy="48" rx="9" ry="3.5" fill="#fbf8ef" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8 22 q6 -8 10 0 M44 18 l6 -6" stroke="#357a5b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>

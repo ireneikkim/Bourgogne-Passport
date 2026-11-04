@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 120 120" aria-label="Puligny-Montrachet 스탬프">
+   <defs><path id="pg7mfxw" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0"/>
+   <filter id="fpg7mfxw" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.9254901960784314 0 0 0 0 0.7098039215686275 0 0 0 0 0.16470588235294117 -0.3 -0.59 -0.11 1 0"/></filter></defs>
+   <circle cx="60" cy="60" r="55" fill="none" stroke="#ecb52a" stroke-width="3.5"/>
+   <circle cx="60" cy="60" r="47" fill="none" stroke="#ecb52a" stroke-width="1.2"/>
+   <text font-family="Noto Sans KR" font-size="9" font-weight="700" fill="#ecb52a" letter-spacing="2"><textPath href="#pg7mfxw" startOffset="0">BOURGOGNE · CÔTE D'OR · CLIMATS ·</textPath></text>
+   <svg x="42" y="18" width="36" height="36" viewBox="0 0 64 64" filter="url(#fpg7mfxw)"><path d="M8 58 V30 H18 V58 M46 58 V30 H56 V58" fill="#d8d2c4" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 34 C18 18 46 18 46 34" fill="none" stroke="#241e1a" stroke-width="6"/><path d="M18 34 C18 18 46 18 46 34" fill="none" stroke="#d8d2c4" stroke-width="3"/><rect x="20" y="8" width="24" height="9" fill="#fffaf0" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="32" y="15" text-anchor="middle" font-size="5" font-weight="700" font-family="Noto Sans KR" fill="#241e1a">MONTRACHET</text><path d="M24 58 V44 h16 V58" fill="#c7cf6a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+   <text x="60" y="70" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="600" font-size="9.2" fill="#ecb52a">Puligny-Montrachet</text>
+   <text x="60" y="84" text-anchor="middle" font-family="Noto Sans KR" font-size="9.5" font-weight="700" fill="#ecb52a">BOURGOGNE</text>
+  </svg>

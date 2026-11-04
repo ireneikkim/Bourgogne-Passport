@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240"><title>Hôtel-Dieu tile · 1 unit</title><g transform="translate(0 0)"><polygon points="0,0 120,0 60,60" fill="#8c2a3a"/><polygon points="120,0 120,120 60,60" fill="#ecb52a"/><polygon points="0,120 120,120 60,60" fill="#357a5b"/><polygon points="0,0 0,120 60,60" fill="#ecb52a"/><path d="M0 0 L120 120 M120 0 L0 120" stroke="#241e1a" stroke-width="2" opacity=".55"/></g></svg>

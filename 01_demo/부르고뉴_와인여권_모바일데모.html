@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1b18">
+<title>부르고뉴 와인 여권 모바일 데모</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a travel passport whose cover band is the glazed-tile roof of the Hôtel-Dieu in Beaune; one year = 12 trips along the Route des Grands Crus. Single committed theme. */
+:root{
+  --limestone:#eee8da;   /* Côte d'Or limestone */
+  --ink:#241e1a;         /* tile black */
+  --glaze:#357a5b;       /* tile green */
+  --ochre:#ecb52a;       /* tile yellow */
+  --pinot:#8c2a3a;       /* pinot / tile red */
+  --muted:#6c665b;
+  --card:#f8f4ea;
+  --line:#cfc7b6;
+  --display:"Cormorant Garamond", "Gowun Batang", Georgia, serif;
+  --ko-serif:"Gowun Dodum", "Gowun Batang", sans-serif;
+  --body:"Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--limestone);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 40px}
+
+/* Hôtel-Dieu tile band */
+.tiles{height:46px;background:
+  conic-gradient(from 45deg at 50% 50%, var(--ochre) 0 25%, var(--glaze) 0 50%, var(--ochre) 0 75%, var(--pinot) 0) 0 0/46px 46px;
+  border-bottom:4px solid var(--ink);position:relative}
+.tiles::after{content:"";position:absolute;inset:0;background:
+  conic-gradient(from 45deg at 50% 50%, transparent 0 25%, var(--ink) 0 26%, transparent 0 74%, var(--ink) 0 75%, transparent 0) 0 0/46px 46px;opacity:.55}
+
+header.top{padding:18px 0 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.brand small{display:block;font-family:var(--display);font-style:italic;font-size:17px;color:var(--pinot);letter-spacing:.02em}
+.brand h1{margin:0;font-family:var(--ko-serif);font-weight:700;font-size:27px;line-height:1.15;text-wrap:balance}
+.res{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{box-shadow:0 2px 0 var(--line);font-size:12.5px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip b{color:var(--pinot)}
+
+/* calendar strip */
+.cal{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:14px 0 6px}
+.m{position:relative;text-align:center;font-size:11px;padding:6px 0 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+.m.done{background:#ddd6c6;color:#9a9284}
+.m.now{background:var(--ink);color:var(--limestone);border-color:var(--ink)}
+.m .dot{position:absolute;left:50%;bottom:3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--pinot)}
+.m.now .dot{background:var(--ochre)}
+.season{font-family:var(--ko-serif);font-size:14px;color:var(--muted);margin:2px 0 12px}
+.season em{font-family:var(--display);font-style:italic;color:var(--glaze);font-size:16px}
+
+/* event banner */
+.event{display:none;border:2px solid var(--pinot);background:var(--card);border-radius:20px;padding:14px;margin-bottom:14px;position:relative;overflow:hidden}
+.event.on{display:block}
+.event::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:repeating-linear-gradient(180deg,var(--pinot) 0 10px,var(--ochre) 10px 20px)}
+.event .lbl{font-size:12px;font-weight:700;color:var(--pinot);letter-spacing:.08em;padding-left:6px}
+.event h2{margin:2px 0 4px 6px;font-family:var(--ko-serif);font-size:20px;line-height:1.3}
+.event p{margin:0 0 10px 6px;font-size:14px}
+.btn{border:none;border-radius:999px;padding:10px 16px;font-weight:700;background:var(--ink);color:var(--limestone)}
+.btn.red{background:var(--pinot);color:#fff;box-shadow:0 3px 0 #5a1d2a}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.event .btn{margin-left:6px}
+
+/* map */
+.mapcard{box-shadow:0 4px 0 var(--line);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 10px 4px}
+.mapcard h3{margin:2px 4px 0;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+svg.map{width:100%;height:auto;display:block}
+.vg{cursor:pointer}
+.vg circle.hit{fill:transparent}
+.vg .pin{fill:var(--card);stroke:var(--ink);stroke-width:2.2;transition:transform .2s}
+.vg.visited .pin{fill:var(--glaze);stroke:var(--glaze)}
+.vg:hover .pin,.vg:focus .pin{fill:var(--ochre)}
+.vg text{font-family:var(--display);font-style:italic;font-weight:600;font-size:17px;fill:var(--ink)}
+.vg text.ko{font-family:var(--body);font-style:normal;font-weight:500;font-size:11px;fill:var(--muted)}
+.vg:focus{outline:none}
+.vg:focus-visible .pin{stroke:var(--ochre);stroke-width:4}
+.hint{font-size:13px;color:var(--muted);margin:8px 2px 0;text-align:center}
+
+/* tabs */
+.tabs{display:flex;gap:8px;margin:18px 0 10px}
+.tab{flex:1;padding:9px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;font-weight:700}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--limestone)}
+
+/* passport */
+.passport{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.slot{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:50%;display:grid;place-items:center;text-align:center;font-size:11px;color:#aaa294;padding:8px}
+.slot svg{width:100%;height:100%}
+.log{margin:14px 0 0;padding:0;list-style:none;font-size:13.5px;border-top:1px solid var(--line)}
+.log li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.log li span{color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px}
+
+/* real calendar */
+.real{background:var(--ink);color:var(--limestone);border-radius:20px;padding:16px;margin-top:18px}
+.real h3{margin:0 0 2px;font-family:var(--ko-serif);font-size:18px}
+.real p.sub{margin:0 0 10px;font-size:13px;color:#bdb6a6}
+.real ul{list-style:none;margin:0;padding:0}
+.real li{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:9px 0;border-top:1px solid #3a3731;font-size:13.5px}
+.real li b{color:var(--ochre);font-variant-numeric:tabular-nums;font-weight:700}
+.real li i{font-family:var(--display);font-size:15px;color:#e9dfc8}
+.real .soon{display:inline-block;background:var(--pinot);color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:4px}
+
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(29,27,24,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.veil.on{display:flex}
+.sheet{background:var(--limestone);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:28px 28px 0 0;padding:0 18px 22px;animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .tiles{height:22px;background-size:22px 22px;margin:0 -18px 14px;border-bottom-width:3px}
+.sheet .tiles::after{background-size:22px 22px}
+.kicker{font-family:var(--display);font-style:italic;font-size:18px;color:var(--pinot)}
+.sheet h2{margin:0 0 8px;font-family:var(--ko-serif);font-size:23px;line-height:1.3;text-wrap:balance}
+.story{font-family:"Gowun Batang",serif;font-size:15.5px;line-height:1.8;max-width:65ch}
+.story strong{color:var(--pinot)}
+.q{box-shadow:0 3px 0 var(--line);margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.q .ql{font-size:12px;font-weight:700;color:var(--glaze);letter-spacing:.08em}
+.q p{margin:2px 0 10px;font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:12px 16px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.opt:hover{border-color:var(--ink)}
+.opt.right{border-color:var(--glaze);background:#e4efe8}
+.opt.wrong{border-color:var(--pinot);background:#f5e3e3}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;font-size:14px;display:none}
+.fb.on{display:block}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.stampbig{display:grid;place-items:center;margin:8px 0}
+.stampbig svg{width:150px;height:150px;animation:thunk .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes thunk{from{transform:scale(1.8) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+
+/* mini games */
+.meter{position:relative;height:34px;border-radius:8px;background:linear-gradient(90deg,#9cb07a 0 30%,#5d8a3a 30% 45%,var(--glaze) 45% 62%,var(--pinot) 62% 80%,#5a1d2a 80%);overflow:hidden;border:2px solid var(--ink)}
+.meter .zone{position:absolute;top:0;bottom:0;left:45%;width:17%;border-left:2px dashed #fff;border-right:2px dashed #fff}
+.meter .needle{position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--ink);box-shadow:0 0 0 2px #fff;left:0}
+.mlabels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.auction{background:var(--ink);color:var(--limestone);border-radius:20px;padding:14px;margin-top:12px;font-variant-numeric:tabular-nums}
+.auction .lot{font-family:var(--display);font-style:italic;font-size:19px;color:var(--ochre)}
+.auction .price{font-size:30px;font-weight:700;margin:4px 0}
+.auction .who{font-size:13px;color:#bdb6a6;min-height:21px}
+.candle{display:inline-block;width:10px;height:16px;border-radius:5px 5px 2px 2px;background:var(--ochre);margin-right:4px;box-shadow:0 -4px 8px var(--ochre)}
+.candle.out{background:#555;box-shadow:none}
+.order{display:grid;gap:8px}
+.order button{display:flex;justify-content:space-between;align-items:center}
+.order .n{background:var(--ink);color:var(--limestone);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:12px}
+.hero{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.hero .ic{width:78px;height:78px;flex:none;background:var(--card);border:2px solid var(--ink);border-radius:50%;padding:9px;box-shadow:4px 4px 0 var(--ochre)}
+.event{padding-right:96px}
+.event .evic{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+.event .evic .ic{width:72px;height:72px}
+.dish{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--ochre);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.dish .ic{width:58px;height:58px;flex:none}
+.dish b{font-family:var(--ko-serif);font-size:16px}
+.vg .mi{pointer-events:none}
+.table{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.table h4{margin:0 0 8px;font-size:13px;color:var(--muted);letter-spacing:.06em}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.plate{text-align:center;font-size:11.5px}
+.plate .ic{width:100%;height:auto;aspect-ratio:1;background:#fff;border:1.5px solid var(--line);border-radius:50%;padding:10px}
+.plate.empty .ic{opacity:.15;filter:grayscale(1)}
+.prod{margin-top:12px;background:var(--ink);color:var(--limestone);border-radius:20px;padding:12px 14px 10px}
+.prod .ql{font-size:12px;font-weight:700;color:var(--ochre);letter-spacing:.08em}
+.prod ol{margin:6px 0 2px;padding:0;list-style:none;counter-reset:p}
+.prod li{counter-increment:p;display:grid;grid-template-columns:22px 1fr;column-gap:8px;padding:7px 0;border-top:1px solid #3a3731}
+.prod li:first-child{border-top:none}
+.prod li::before{content:counter(p);grid-row:span 3;align-self:start;width:22px;height:22px;border-radius:50%;background:var(--ochre);color:var(--ink);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:2px}
+.prod b{font-family:var(--ko-serif);font-size:16px;font-weight:700;line-height:1.3;color:#fff}
+.prod .pf{font-family:var(--display);font-style:italic;font-size:14.5px;font-weight:600;color:#e9dfc8;line-height:1.25}
+.prod .pk{font-size:12.5px;color:#cfc7b6}
+.prod .pn{font-size:12.5px;color:#e9dfc8}
+.prod .pnote{margin:6px 0 0;font-size:11.5px;color:#9b9384}
+.near{margin-top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:12px 14px}
+.near .ql{font-size:12px;font-weight:700;color:var(--glaze);letter-spacing:.08em}
+.near ul{list-style:none;margin:4px 0 0;padding:0}
+.near li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px dashed var(--line)}
+.near li:first-child{border-top:none}
+.near li b{display:block;font-family:var(--display);font-style:italic;font-size:16px;font-weight:600;line-height:1.2}
+.near .nk{display:block;font-size:12.5px;color:var(--muted)}
+.near .nn{display:block;font-size:12.5px}
+.near .mich{font-style:normal;font-weight:700;color:var(--pinot)}
+.mapbtn{flex:none;display:inline-flex;align-items:center;gap:3px;text-decoration:none;font-size:12.5px;font-weight:700;color:var(--limestone);background:var(--glaze);border-radius:999px;padding:7px 12px 7px 9px;min-height:36px}
+.mapbtn svg,.allmap svg{width:16px;height:16px}
+.nofood{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.allmap{margin-top:10px;display:flex;justify-content:center;align-items:center;gap:6px;text-decoration:none;font-weight:700;font-size:13.5px;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:9px}
+.vhero{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.vhero>.ic{width:84px;height:84px;flex:none;background:var(--card);border:2px solid var(--ink);border-radius:50%;padding:10px;box-shadow:4px 4px 0 var(--ochre)}
+.vh{min-width:0}
+.vname{display:inline-flex;align-items:center;gap:6px;background:none;border:none;padding:0;font-family:var(--ko-serif);font-weight:700;font-size:26px;color:var(--ink);text-align:left;line-height:1.2}
+.vname .chev{font-size:14px;color:var(--pinot);transition:transform .2s;border:1.5px solid var(--pinot);border-radius:50%;width:22px;height:22px;display:inline-grid;place-items:center}
+.vname.open .chev{transform:rotate(180deg)}
+.tag{margin:4px 0 6px;font-size:14px;font-weight:500;line-height:1.45}
+.glasses{display:flex;gap:10px;align-items:flex-end}
+.gl{display:inline-flex;align-items:flex-end;gap:3px}
+.gl .wg{width:20px;height:27px}
+.gl small{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1}
+.stylechip{display:inline-block;font-size:12px;font-weight:700;color:var(--pinot);background:#f3e3e3;border-radius:999px;padding:2px 10px}
+.vstory{background:var(--card);border-radius:16px;padding:12px 14px;margin:0 0 10px;font-size:15px}
+.again{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.vsec{margin-top:12px}
+.vsec-h{font-size:12px;font-weight:700;color:var(--glaze);letter-spacing:.08em;margin:0 0 4px}
+.vsec-h small{font-weight:500;color:var(--muted);letter-spacing:0;margin-left:4px}
+.acc{border-bottom:1px solid var(--line)}
+.sights{list-style:none;margin:0;padding:0}
+.sights li{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.sic,.ric{flex:none;width:42px;height:42px;border-radius:50%;background:#fff;border:1.5px solid var(--line);display:grid;place-items:center;padding:5px}
+.sic .ic,.ric .ic{width:100%;height:100%}
+.sights .sx{flex:1;min-width:0}
+.sights b{display:block;font-family:var(--ko-serif);font-size:16px;font-weight:700;line-height:1.3}
+.sights .sn{display:block;font-size:13px;color:var(--muted);line-height:1.45}
+.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:10px 2px;min-height:44px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary b{font-family:var(--display);font-style:italic;font-weight:600;font-size:17px;line-height:1.2}
+.acc summary b.kr{font-family:var(--ko-serif);font-style:normal;font-weight:700;font-size:16px}
+.acc summary::after{content:"▾";margin-left:auto;color:var(--muted);font-size:13px;transition:transform .2s}
+.acc[open] summary::after{transform:rotate(180deg)}
+.acc summary:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+.accb{padding:0 2px 12px;font-size:13.5px;line-height:1.55;display:grid;gap:4px;justify-items:start}
+.accb .ko{font-size:12.5px;color:var(--muted)}
+.star{color:var(--pinot);font-size:12px;letter-spacing:1px}
+.qhead{display:flex;gap:12px;align-items:flex-start}
+.qhead p{margin:2px 0 10px}
+.qic{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);display:grid;place-items:center;padding:5px}
+.qic .ic{width:100%;height:100%}
+.qpair{margin-top:8px;background:#fff8e6}
+.opt{display:flex;align-items:center;gap:12px}
+.onum{flex:none;width:28px;height:28px;border-radius:50%;background:var(--limestone);border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.oic{flex:none;width:34px;height:34px;display:grid;place-items:center}
+.oic svg{width:100%;height:100%}
+.oic .wg{width:22px;height:30px}
+.opt.right .onum{background:var(--glaze);border-color:var(--glaze);color:#fff}
+.opt.wrong .onum{background:var(--pinot);border-color:var(--pinot);color:#fff}
+.fbrow{display:flex;gap:8px;align-items:flex-start}
+.fbi{flex:none;width:22px;height:22px;margin-top:1px}
+/* ===== mobile app shell ===== */
+html,body{height:100%;overflow:hidden}
+body{display:grid;place-items:center;background:#2a2723}
+.phone{width:100%;height:100%;position:relative}
+@media (min-width:600px){
+ body{background:radial-gradient(circle at 30% 20%,#3a3630,#1b1916)}
+ .phone{width:390px;height:min(844px,calc(100% - 40px));border-radius:46px;border:12px solid #0f0e0c;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 2px #3a3630;overflow:hidden}
+ .phone::before{content:"";position:absolute;top:10px;left:50%;width:110px;height:30px;margin-left:-55px;background:#0f0e0c;border-radius:20px;z-index:50}
+}
+.screen{position:relative;height:100%;display:flex;flex-direction:column;background:var(--limestone);overflow:hidden}
+.appbar{flex:none;background:var(--limestone);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line)}
+@media (min-width:600px){.appbar{padding-top:40px}}
+.tiles.thin{height:14px;background-size:14px 14px;border-bottom-width:2px}
+.tiles.thin::after{background-size:14px 14px}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 4px;gap:8px}
+.bar .brand small{display:block;font-family:var(--display);font-style:italic;font-size:13px;color:var(--pinot)}
+.bar .brand b{font-family:var(--ko-serif);font-size:18px}
+.appbar .cal{margin:6px 16px 10px}
+.appbar .m{padding:3px 0 8px;font-size:10.5px}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 20px;overscroll-behavior:contain}
+.pane[hidden]{display:none}
+.mini{display:flex;justify-content:center;gap:16px;font-size:12.5px;color:var(--muted);margin-top:10px}
+.mini b{color:var(--pinot)}
+.ph{font-family:var(--ko-serif);font-size:22px;margin:4px 0 2px}
+.pd{font-size:13.5px;color:var(--muted);margin:0 0 12px}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#f8f4ea;border-top:1.5px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+@media (min-width:600px){.tabbar{padding-bottom:20px}}
+.tb{background:none;border:none;color:#9b9384;display:grid;justify-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:700;border-radius:10px}
+.tb svg{width:24px;height:24px}
+.tb[aria-selected="true"]{color:var(--ochre)}
+.tb[aria-selected="true"] svg{background:#3a332c;border-radius:12px;padding:2px 10px;width:44px;box-sizing:content-box}
+.veil{position:absolute}
+.sheet{max-height:88%;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.btn{min-height:44px}
+.btn.wide{width:100%}
+.year{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.year li{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 3px 0 var(--line);padding:10px}
+.year li .ic{width:62px;height:62px;background:#fff;border-radius:50%;border:1.5px solid var(--ink);padding:7px}
+.year li b{font-family:var(--ko-serif);font-size:16px;display:block;line-height:1.3}
+.year li i{font-family:var(--display);color:var(--pinot);font-size:15px}
+.year li .d{font-size:12.5px;font-weight:700;color:var(--glaze);font-variant-numeric:tabular-nums}
+.year li .soon{display:inline-block;background:var(--pinot);color:#fff;font-size:10.5px;border-radius:4px;padding:0 5px;margin-left:4px}
+.year li p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.table{border:none;margin:0;padding:0}
+.table h4{display:none}
+.splash{position:absolute;inset:0;z-index:30;background:var(--ink);color:var(--limestone);display:flex;flex-direction:column;transition:opacity .4s,transform .4s}
+.splash.gone{opacity:0;transform:scale(1.04);pointer-events:none}
+.tiles.big{height:120px;flex:none;background-size:60px 60px;border-bottom:4px solid var(--ochre)}
+.tiles.big::after{background-size:60px 60px}
+.splash-in{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 26px calc(24px + env(safe-area-inset-bottom));overflow:auto}
+@media (min-width:600px){.splash-in{padding-bottom:30px}}
+.seal{width:118px;height:118px;margin-top:-59px;flex:none;border-radius:50%;background:var(--limestone);border:4px solid var(--ochre);display:grid;place-items:center;padding:16px;animation:thunk .7s cubic-bezier(.3,1.6,.5,1)}
+.seal .ic{width:100%;height:100%}
+.splash small{font-family:var(--display);font-style:italic;font-size:19px;color:#ecb52a;margin-top:14px}
+.splash h1{font-family:var(--ko-serif);font-size:34px;line-height:1.2;margin:4px 0 8px}
+.splash p{font-size:14px;color:#cfc7b6;margin:0}
+.ob{min-height:150px;margin:14px 0 12px;display:grid;gap:10px;align-content:start;width:100%}
+.obc{display:flex;gap:12px;align-items:center;text-align:left;background:#2f2a25;border:1.5px solid #463f37;border-radius:20px;padding:12px;animation:up .3s ease-out}
+.obc .ic{width:54px;height:54px;flex:none;background:var(--limestone);border-radius:50%;padding:7px}
+.obc b{display:block;font-family:var(--ko-serif);font-size:16px;color:#fff}
+.obc span{font-size:13px;color:#cfc7b6}
+.dots{display:flex;gap:6px;margin-top:18px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#55504a}
+.dots i.on{background:var(--ochre);width:20px;border-radius:4px}
+.link{background:none;border:none;color:#cfc7b6;margin-top:4px;font-size:13px;padding:8px}
+.splash .btn.red{background:#f8f4ea;color:var(--pinot);box-shadow:0 4px 0 #5a1d2a}
+.seal{border-color:#ecb52a}
+
+/* ===== Bourgogne guide (first page + wine map) ===== */
+.guide{position:fixed;inset:0;z-index:40;background:var(--limestone);display:flex;flex-direction:column;animation:up .3s ease-out}
+.guide[hidden]{display:none}
+.gd-in{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;min-height:0;flex:1}
+.gd-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:10px 16px 6px}
+.gd-top small{display:block;font-family:var(--display);font-style:italic;font-size:15px;color:var(--pinot)}
+.gd-top h2{margin:0;font-family:var(--ko-serif);font-size:23px;line-height:1.2}
+.gd-x{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center}
+.gd-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 16px 8px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:999px}
+.gd-seg button{border:none;background:none;border-radius:999px;padding:8px 6px;font-weight:700;font-size:13.5px;color:var(--muted);min-height:40px}
+.gd-seg button[aria-selected="true"]{background:var(--ink);color:var(--limestone)}
+.gd-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 18px;overscroll-behavior:contain}
+.gd-foot{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--limestone)}
+.gd-sec{margin-top:18px}
+.gd-h{font-size:12px;font-weight:700;color:var(--glaze);letter-spacing:.08em;margin:0 0 6px}
+.gd-h small{font-weight:500;color:var(--muted);letter-spacing:0;margin-left:4px}
+.gd-lead{font-family:"Gowun Batang",serif;font-size:15px;line-height:1.75;margin:0 0 4px}
+.gd-lead strong{color:var(--pinot)}
+.gd-p{font-size:13.5px;line-height:1.6;margin:6px 0 0}
+.gd-note{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+/* key numbers */
+.gd-nums{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#3a3731;border-radius:20px;overflow:hidden;margin-top:12px}
+.gd-nums div{background:var(--ink);color:var(--limestone);padding:12px 14px}
+.gd-nums b{display:block;font-family:var(--display);font-weight:600;font-size:27px;line-height:1.1;color:var(--ochre);font-variant-numeric:tabular-nums}
+.gd-nums span{font-size:12.5px;color:#cfc7b6}
+/* reasons */
+.gd-why{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gd-why li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 3px 0 var(--line);padding:12px}
+.gd-why .ic{width:48px;height:48px;flex:none;background:#fff;border:1.5px solid var(--ink);border-radius:50%;padding:6px}
+.gd-why b{display:block;font-family:var(--ko-serif);font-size:16px;line-height:1.35}
+.gd-why span{display:block;font-size:13px;line-height:1.55;color:#4a443c;margin-top:2px}
+/* pyramid */
+.gd-pyr{display:grid;gap:4px;justify-items:center;margin-top:4px}
+.gd-pyr div{display:flex;justify-content:space-between;align-items:center;gap:6px;border-radius:8px;padding:6px 10px;color:#fff;font-size:12.5px;min-height:34px}
+.gd-pyr b{font-family:var(--display);font-style:italic;font-size:15px;font-weight:600}
+.gd-pyr span{font-variant-numeric:tabular-nums;font-weight:700}
+.gd-label{display:grid;gap:6px;margin-top:10px;font-size:12.5px}
+.gd-label div{display:grid;grid-template-columns:88px 1fr;gap:8px;align-items:baseline;border-top:1px dashed var(--line);padding-top:6px}
+.gd-label b{font-weight:700}
+.gd-label i{font-family:var(--display);font-size:14.5px;color:var(--pinot)}
+/* cross-section & charts */
+.gd-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 3px 0 var(--line);padding:12px}
+.gd-card svg{width:100%;height:auto;display:block}
+.gd-svgt{font-family:var(--body);font-size:10px;fill:var(--ink)}
+.gd-seasons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.gd-seasons div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.gd-seasons b{font-family:var(--ko-serif);font-size:15px}
+.gd-seasons em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--pinot);margin-left:4px;font-variant-numeric:tabular-nums}
+.gd-seasons p{margin:3px 0 0;font-size:12.5px;line-height:1.5;color:#4a443c}
+.gd-tips{list-style:none;margin:0;padding:0;counter-reset:t}
+.gd-tips li{counter-increment:t;display:grid;grid-template-columns:24px 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.55}
+.gd-tips li:first-child{border-top:none}
+.gd-tips li::before{content:counter(t);width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--limestone);font-size:11.5px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.gd-tips b{font-weight:700}
+.gd-go{display:flex;align-items:center;gap:12px;margin-top:18px;width:100%;text-align:left;background:var(--ink);color:var(--limestone);border:none;border-radius:20px;padding:14px;box-shadow:0 4px 0 var(--ochre)}
+.gd-go .ic{width:44px;height:44px;flex:none;background:var(--limestone);border-radius:50%;padding:6px}
+.gd-go b{display:block;font-family:var(--ko-serif);font-size:16px}
+.gd-go span{font-size:12.5px;color:#cfc7b6}
+/* wine map */
+.wm-view{display:flex;gap:6px;margin:2px 0 8px}
+.wm-view button{flex:1;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:6px 8px;font-weight:700;font-size:12.5px;min-height:36px}
+.wm-view button[aria-pressed="true"]{background:var(--ink);color:var(--limestone)}
+.wm-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 0 var(--line);padding:6px;position:relative}
+.wm-card svg{width:100%;height:auto;display:block}
+.wm-t{font-family:var(--body);font-size:10px;fill:var(--muted)}
+.wm-city{font-family:var(--body);font-size:10.5px;font-weight:700;fill:#5d574d}
+.wm-reg{font-family:var(--display);font-style:italic;font-weight:600;font-size:13px}
+.wm-v{cursor:pointer}
+.wm-v .hit{fill:transparent}
+.wm-v .dot{stroke:var(--ink);stroke-width:1.6}
+.wm-v text{font-family:var(--body);font-size:11px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+.wm-v.on text{font-size:13px;fill:var(--pinot)}
+.wm-v.on .dot{stroke-width:2.4}
+.wm-v:focus{outline:none}
+.wm-v:focus-visible .dot{stroke:var(--ochre);stroke-width:3.5}
+.wm-ring{fill:none;stroke:var(--pinot);stroke-width:2.2;animation:wmPulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes wmPulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.wm-zoom{cursor:pointer}
+.wm-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:8px 2px 0;font-size:11.5px;color:var(--muted)}
+.wm-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.wm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.wm-chips button{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 10px 5px 8px;font-size:12.5px;font-weight:700;min-height:34px;display:inline-flex;align-items:center;gap:5px}
+.wm-chips button i{width:8px;height:8px;border-radius:50%;flex:none}
+.wm-chips button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--limestone)}
+.wm-chips .vis{font-size:11px;color:var(--glaze)}
+.wm-info{margin-top:10px;background:var(--card);border:1.5px solid var(--ink);border-radius:20px;padding:12px;box-shadow:4px 4px 0 var(--ochre)}
+.wm-info .hd{display:flex;gap:12px;align-items:center}
+.wm-info .hd>.ic{width:58px;height:58px;flex:none;background:#fff;border:2px solid var(--ink);border-radius:50%;padding:7px}
+.wm-info small{font-family:var(--display);font-style:italic;font-size:16px;color:var(--pinot)}
+.wm-info b{display:block;font-family:var(--ko-serif);font-size:20px;line-height:1.2}
+.wm-info .rg{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;color:#fff;border-radius:999px;padding:1px 9px}
+.wm-info p{margin:8px 0 0;font-size:13.5px;line-height:1.55}
+.wm-info .dist{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wm-info .row{justify-content:stretch;margin-top:10px}
+.wm-info .mapbtn{flex:1;justify-content:center}
+.wm-empty{margin-top:10px;font-size:13px;color:var(--muted);text-align:center}
+/* links into the guide */
+.gbtn{cursor:pointer;color:var(--ink)}
+.gdlink{width:100%;margin-top:10px;display:flex;justify-content:center;align-items:center;gap:6px;font-weight:700;font-size:13.5px;color:var(--limestone);background:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:9px;min-height:44px}
+.gdlink svg{width:16px;height:16px}
+.gdcard{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;text-align:left;background:var(--card);border:1.5px solid var(--ink);border-radius:20px;padding:10px 12px;color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.gdcard .ic{width:40px;height:40px;flex:none}
+.gdcard b{display:block;font-family:var(--ko-serif);font-size:15px}
+.gdcard span{font-size:12.5px;color:var(--muted)}
+.gdcard::after{content:"›";margin-left:auto;font-size:22px;color:var(--pinot)}
+.guide .tiles{flex:none;height:14px;background-size:14px 14px;border-bottom-width:2px}
+.guide .tiles::after{background-size:14px 14px}
+.gdcard .ic{width:40px;height:40px;flex:none}
+.gd-foot .btn{width:100%;min-height:46px}
+
+.guide{position:absolute}
+@media (min-width:600px){.guide{padding-top:40px}}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+ <div class="screen">
+  <section class="splash" id="splash">
+    <div class="tiles big" aria-hidden="true"></div>
+    <div class="splash-in">
+      <div class="seal" id="seal"></div>
+      <small>Passeport des Climats</small>
+      <h1>부르고뉴<br>와인 여권</h1>
+      <p>1년 동안 12번, 그랑크뤼 길을 따라<br>마을과 축제와 식탁을 여행해요.</p>
+      <div class="dots" id="obDots"></div>
+      <div class="ob" id="ob"></div>
+      <button class="btn red wide" id="obNext">다음</button>
+      <button class="link" id="obSkip">건너뛰기</button>
+    </div>
+  </section>
+
+  <header class="appbar">
+    <div class="tiles thin" aria-hidden="true"></div>
+    <div class="bar">
+      <div class="brand"><small>Passeport des Climats</small><b>부르고뉴 와인 여권</b></div>
+      <div class="res">
+        <span class="chip">스탬프 <b id="rStamps">0</b></span>
+        <span class="chip">예산 <b id="rBudget">€0</b></span>
+      </div>
+    </div>
+    <div class="cal" id="cal" aria-label="여행 달력"></div>
+  </header>
+
+  <main class="content" id="content">
+    <section id="paneMap" class="pane">
+      <p class="season" id="season"></p>
+      <section class="event" id="eventBanner" aria-live="polite">
+        <div class="evic" id="evIcon"></div>
+        <div class="lbl">이 달에만 열리는 행사</div>
+        <h2 id="evTitle"></h2>
+        <p id="evDesc"></p>
+        <button class="btn red" id="evGo">행사 참가하기</button>
+      </section>
+      <div class="mapcard">
+        <h3>ROUTE DES GRANDS CRUS</h3>
+        <svg class="map" id="map" viewBox="0 0 360 520" role="group" aria-label="부르고뉴 지도"></svg>
+        <p class="hint" id="hint"></p>
+      </div>
+      <button class="gdcard" data-guide="map"><span class="ic" data-ic="climats"></span><div><b>부르고뉴 와인 지도 · 여행 안내</b><span>마을 위치, 날씨, 지형, 등급을 한눈에</span></div></button>
+      <div class="mini"><span>클리마 지식 <b id="rKnow">0</b></span><span>페어링 성공 <b id="rMeals">0</b></span></div>
+    </section>
+
+    <section id="paneCal" class="pane" hidden>
+      <h2 class="ph">부르고뉴의 1년</h2>
+      <p class="pd">게임 속 행사는 모두 실제로 열려요. 2026년 11월 기준 공개 일정입니다.</p>
+      <ul class="year" id="year"></ul>
+    </section>
+
+    <section id="panePass" class="pane" hidden>
+      <h2 class="ph">내 여권</h2>
+      <div class="passport"><div class="stamps" id="stamps"></div></div>
+      <ul class="log" id="log"></ul>
+      <div class="row"><button class="btn ghost" id="reset">처음부터 다시</button></div>
+    </section>
+
+    <section id="paneTable" class="pane" hidden>
+      <h2 class="ph">내 식탁</h2>
+      <p class="pd">마을에서 페어링을 맞히면 그 요리가 식탁에 올라요.</p>
+      <div class="table" id="table"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist">
+    <button class="tb" data-t="Map" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>여행</span></button>
+    <button class="tb" data-t="Cal" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>행사</span></button>
+    <button class="tb" data-t="Pass" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM12 9.5a3 3 0 1 0 0 .01M9 16h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>여권</span></button>
+    <button class="tb" data-t="Table" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 0 18 0zM12 3v3M8 4.5l1 2.5M16 4.5l-1 2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>식탁</span></button>
+  </nav>
+
+<section class="guide" id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gdTitle">
+  <div class="tiles thin" aria-hidden="true"></div>
+  <div class="gd-in">
+    <header class="gd-top">
+      <div><small>Bienvenue en Bourgogne</small><h2 id="gdTitle">떠나기 전, 부르고뉴</h2></div>
+      <button class="gd-x" id="gdClose" aria-label="안내 닫기">×</button>
+    </header>
+    <div class="gd-seg" role="tablist" aria-label="안내 보기">
+      <button role="tab" data-g="info" aria-selected="true" id="gdTabInfo">부르고뉴 알기</button>
+      <button role="tab" data-g="map" aria-selected="false" id="gdTabMap">와인 지도</button>
+    </div>
+    <div class="gd-body" id="gdBody">
+      <div id="gdInfo" role="tabpanel" aria-labelledby="gdTabInfo"></div>
+      <div id="gdMap" role="tabpanel" aria-labelledby="gdTabMap" hidden></div>
+    </div>
+    <div class="gd-foot"><button class="btn red wide" id="gdGo">여행 시작하기</button></div>
+  </div>
+</section>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+ </div>
+</div>
+
+<script>
+(function(){
+const K="#241e1a",G="#357a5b",O="#ecb52a",R="#8c2a3a",L="#eee8da",W="#fffaf0",CH="#f3d26a",BR="#b5823a",SW='stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+function roofTiles(){let s=`<path d="M6 50 L32 10 L58 50Z" fill="${O}" ${SW}/>`;const cols=[G,R,K,O];let r=0;
+ for(let y=18;y<=46;y+=7){const half=(y-10)/40*26;for(let x=32-half+4;x<=32+half-4;x+=8){const c=cols[(Math.round(x/8)+r)%4];s+=`<path d="M${x} ${y-3} L${x+3.5} ${y} L${x} ${y+3} L${x-3.5} ${y}Z" fill="${c}"/>`;}r++;}
+ return s+`<path d="M6 50 L32 10 L58 50Z" fill="none" ${SW}/><rect x="4" y="50" width="56" height="8" fill="${L}" ${SW}/>`;}
+const ICONS={
+ oyster:`<path d="M16 48 C6 32 16 10 36 10 C52 10 58 26 48 38 C40 47 28 52 16 48Z" fill="${L}" ${SW}/><path d="M22 42 C18 32 24 20 36 18 M28 44 C26 34 32 24 42 22 M36 42 C36 34 42 28 48 28" fill="none" stroke="${K}" stroke-width="1.8"/><circle cx="12" cy="54" r="3" fill="${BR}"/><circle cx="52" cy="52" r="2.5" fill="${BR}"/>`,
+ mustard:`<rect x="18" y="24" width="28" height="30" rx="5" fill="${O}" ${SW}/><rect x="16" y="14" width="32" height="11" rx="3" fill="${R}" ${SW}/><rect x="23" y="32" width="18" height="14" rx="2" fill="${W}" ${SW}/><text x="32" y="42.5" text-anchor="middle" font-size="7" font-weight="700" font-family="Noto Sans KR" fill="${K}">DIJON</text>`,
+ bicorne:`<path d="M6 42 Q32 6 58 42 Q32 34 6 42Z" fill="${K}" ${SW}/><circle cx="32" cy="28" r="5" fill="${W}" stroke="${R}" stroke-width="3"/><circle cx="32" cy="28" r="1.8" fill="#2b4c9b"/><path d="M14 50 h36" stroke="${O}" stroke-width="3" stroke-linecap="round"/>`,
+ clos:`<path d="M6 50 V38 h52 V50" fill="${L}" ${SW}/><path d="M10 44 h8 M22 44 h8 M34 44 h8 M46 44 h8" stroke="${G}" stroke-width="3" stroke-linecap="round"/><rect x="22" y="20" width="20" height="18" fill="${W}" ${SW}/><path d="M19 21 L32 9 L45 21Z" fill="${R}" ${SW}/><rect x="29" y="28" width="6" height="10" fill="${K}"/><path d="M4 54 h56" stroke="${K}" stroke-width="2.5"/>`,
+ tastevin:`<path d="M32 26 L24 6 M32 26 L40 6" stroke="${R}" stroke-width="3.5"/><path d="M32 26 L28 6 M32 26 L36 6" stroke="${O}" stroke-width="2"/><ellipse cx="30" cy="38" rx="22" ry="10" fill="#cfd3d6" ${SW}/><ellipse cx="30" cy="36" rx="15" ry="5.5" fill="${R}"/><circle cx="55" cy="36" r="5" fill="none" ${SW}/><circle cx="24" cy="35" r="1.6" fill="#e9b0b8"/>`,
+ roof:roofTiles(),
+ village:`<path d="M2 56 Q20 26 40 34 Q52 38 62 30 V58 H2Z" fill="${G}" ${SW}/><rect x="26" y="22" width="8" height="16" fill="${W}" ${SW}/><path d="M24 23 L30 8 L36 23Z" fill="${K}" ${SW}/><rect x="12" y="36" width="10" height="9" fill="${W}" ${SW}/><path d="M11 37 L17 31 L23 37Z" fill="${R}" ${SW}/><rect x="40" y="34" width="10" height="9" fill="${W}" ${SW}/><path d="M39 35 L45 29 L51 35Z" fill="${R}" ${SW}/>`,
+ chardonnay:`<path d="M32 8 C40 6 48 10 50 16 C44 18 38 16 32 8Z" fill="${G}" ${SW}/><path d="M32 8 V16" stroke="${K}" stroke-width="2.5"/>`+[[24,20],[34,20],[44,20],[29,29],[39,29],[24,38],[34,38],[44,38],[29,47],[39,47],[34,56]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#c7cf6a" stroke="${K}" stroke-width="2"/>`).join(""),
+ gougere:[[20,40,13],[42,42,12],[31,22,11]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ecb85e" ${SW}/><path d="M${x-r/2} ${y-r/3} q${r/2} -${r/3} ${r} 0" stroke="#b5823a" stroke-width="2" fill="none"/><circle cx="${x+2}" cy="${y+3}" r="1.5" fill="#fff1c4"/>`).join(""),
+ kir:`<path d="M18 10 H46 C46 30 40 36 32 36 C24 36 18 30 18 10Z" fill="#b0274a" ${SW}/><path d="M18 10 H46" stroke="${K}" stroke-width="2.5"/><path d="M20 16 H44" stroke="#f0b6c4" stroke-width="2"/><path d="M32 36 V52 M22 54 H42" ${SW}/><circle cx="48" cy="12" r="4" fill="#3b1830"/>`,
+ cocotte:`<path d="M24 12 q-4 -6 0 -10 M32 12 q-4 -6 0 -10 M40 12 q-4 -6 0 -10" stroke="${K}" stroke-width="2" fill="none"/><rect x="10" y="26" width="44" height="24" rx="8" fill="${R}" ${SW}/><path d="M8 26 H56" stroke="${K}" stroke-width="2.5"/><path d="M14 20 Q32 12 50 20 V24 H14Z" fill="${K}"/><rect x="28" y="14" width="8" height="5" rx="2" fill="${O}"/><path d="M4 34 h6 M54 34 h6" ${SW}/>`,
+ citeaux:`<ellipse cx="30" cy="24" rx="24" ry="9" fill="${CH}" ${SW}/><path d="M6 24 V40 C6 45 16 49 30 49 C44 49 54 45 54 40 V24" fill="#e6b24a" ${SW}/><path d="M30 24 L54 24 L54 40 L30 33Z" fill="#fbe9a6" ${SW}/><path d="M6 24 C6 29 16 33 30 33" fill="none" stroke="${K}" stroke-width="2"/><path d="M40 6 l4 6 h-8z" fill="${K}"/><path d="M40 4 v-2 M37 3 h6" stroke="${K}" stroke-width="1.6"/>`,
+ meurette:`<circle cx="32" cy="34" r="24" fill="${W}" ${SW}/><path d="M16 32 C16 22 28 18 36 22 C48 22 50 34 44 42 C38 50 20 48 16 32Z" fill="#6e1a28"/><path d="M22 30 C22 24 34 22 38 28 C42 34 36 40 30 40 C24 40 22 36 22 30Z" fill="${W}" stroke="${K}" stroke-width="1.5"/><circle cx="31" cy="31" r="5" fill="${O}"/><rect x="40" y="36" width="5" height="3" fill="#c26a6a"/><rect x="18" y="40" width="4" height="3" fill="#c26a6a"/>`,
+ escargot:`<ellipse cx="32" cy="40" rx="28" ry="14" fill="${W}" ${SW}/>`+[[18,36],[32,44],[46,36]].map(([x,y])=>`<circle cx="${x}" cy="${y-4}" r="8" fill="#b07a3c" stroke="${K}" stroke-width="2"/><path d="M${x} ${y-4} m-4 0 a4 4 0 1 1 4 4 a2 2 0 1 1 -2 -2" fill="none" stroke="${K}" stroke-width="1.6"/><circle cx="${x+4}" cy="${y-10}" r="2.5" fill="${G}"/>`).join(""),
+ persille:`<path d="M8 22 L48 14 L58 22 L18 30Z" fill="#cfe1a8" ${SW}/><path d="M8 22 V48 L18 56 V30Z" fill="#a9c97a" ${SW}/><path d="M18 30 L58 22 V48 L18 56Z" fill="#f2c6c0" ${SW}/>`+[[26,36],[38,32],[48,30],[30,46],[44,42],[52,38]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="6" height="5" rx="1.5" fill="#d98a8a"/><circle cx="${x-3}" cy="${y+6}" r="1.6" fill="${G}"/>`).join(""),
+ epoisses:`<ellipse cx="32" cy="42" rx="26" ry="10" fill="${BR}" ${SW}/><path d="M6 42 V48 C6 54 18 58 32 58 C46 58 58 54 58 48 V42" fill="#8d5f23" ${SW}/><ellipse cx="32" cy="34" rx="22" ry="8" fill="#d9792b" ${SW}/><path d="M10 34 V40 C10 44 20 47 32 47 C44 47 54 44 54 40 V34" fill="#c4641e" stroke="${K}" stroke-width="2"/><path d="M22 32 q4 -3 8 0 M36 31 q4 -2 7 1" stroke="#a54d12" stroke-width="1.6" fill="none"/>`,
+ stvincent:`<path d="M14 4 V60" ${SW}/><path d="M8 8 H52" ${SW}/><path d="M16 8 H50 V40 L33 48 L16 40Z" fill="${R}" ${SW}/>`+[[27,20],[33,20],[39,20],[30,26],[36,26],[33,32]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${O}"/>`).join("")+`<path d="M33 14 q4 -4 8 -2" stroke="${G}" stroke-width="2.5" fill="none"/><path d="M16 40 L20 44 M50 40 L46 44" stroke="${O}" stroke-width="2"/>`,
+ glasses:[[12,0.3],[32,0.55],[52,0.85]].map(([x,f])=>`<path d="M${x-8} 14 H${x+8} C${x+8} 30 ${x+5} 34 ${x} 34 C${x-5} 34 ${x-8} 30 ${x-8} 14Z" fill="${W}" ${SW}/><path d="M${x-7.6} ${34-18*f} H${x+7.6} C${x+7} 30 ${x+4} 33 ${x} 33 C${x-4} 33 ${x-7} 30 ${x-7.6} ${34-18*f}Z" fill="${R}"/><path d="M${x} 34 V50 M${x-6} 52 H${x+6}" ${SW}/>`).join(""),
+ violin:`<path d="M30 52 C18 52 16 44 20 38 C16 34 18 26 24 26 C24 20 28 18 30 18 C32 18 36 20 36 26 C42 26 44 34 40 38 C44 44 42 52 30 52Z" fill="#8a4b22" ${SW}/><path d="M30 18 V4" stroke="${K}" stroke-width="3.5"/><path d="M26 34 q2 3 0 6 M34 34 q-2 3 0 6" stroke="${K}" stroke-width="1.8" fill="none"/><path d="M30 26 V48" stroke="${O}" stroke-width="1.2"/><path d="M48 14 V30 a4 4 0 1 1 -3 -3.5 V14 l8 -3" ${SW} fill="${K}"/>`,
+ hotte:`<path d="M16 22 H48 L44 58 H20Z" fill="${BR}" ${SW}/><path d="M18 32 H46 M19 42 H45 M20 52 H44" stroke="#7a521d" stroke-width="2"/>`+[[22,18],[30,14],[38,16],[44,20],[26,22],[34,20],[40,24]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#4a1a4f" stroke="${K}" stroke-width="1.6"/>`).join("")+`<path d="M30 10 q6 -8 14 -4 q-4 6 -14 4z" fill="${G}" ${SW}/>`,
+ barrel:`<path d="M12 18 C8 30 8 42 12 54 H44 C48 42 48 30 44 18Z" fill="${BR}" ${SW}/><path d="M10 26 H46 M10 46 H46" stroke="${K}" stroke-width="3"/><ellipse cx="28" cy="18" rx="16" ry="4" fill="#d6a35e" ${SW}/><rect x="40" y="6" width="18" height="9" rx="2" fill="${K}" transform="rotate(30 49 10)"/><path d="M46 14 L36 32" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/><text x="28" y="40" text-anchor="middle" font-size="7" font-weight="700" font-family="Noto Sans KR" fill="${W}">HOSPICES</text>`,
+ paulee:`<path d="M6 54 H58" ${SW}/><path d="M14 54 V26 C14 20 18 18 18 12 V4 h6 V12 C24 18 28 20 28 26 V54Z" fill="${R}" ${SW}/><rect x="15" y="32" width="12" height="10" fill="${W}"/><path d="M34 54 V28 C34 22 38 20 38 14 V6 h6 V14 C44 20 48 22 48 28 V54Z" fill="${G}" ${SW}/><rect x="35" y="34" width="12" height="10" fill="${W}"/><path d="M50 36 H60 C60 44 58 46 55 46 C52 46 50 44 50 36Z M55 46 V54" fill="#f6e7a4" ${SW}/>`
+};
+function icon(n,cls){return ICONS[n]?`<svg class="ic ${cls||''}" viewBox="0 0 64 64" aria-hidden="true">${ICONS[n]}</svg>`:"";}
+const DISH_NAME={gougere:"구제르",kir:"키르",cocotte:"코코뱅",citeaux:"시토 치즈",meurette:"외 앙 뫼레트",escargot:"에스카르고",persille:"잠봉 페르실레",epoisses:"에푸아스"};
+
+Object.assign(ICONS,{
+ flower:[0,72,144,216,288].map(a=>`<ellipse cx="32" cy="18" rx="8" ry="12" fill="#c25b7a" ${SW} transform="rotate(${a} 32 30)"/>`).join("")+`<circle cx="32" cy="30" r="6" fill="${O}" ${SW}/><path d="M32 44 V60 M32 52 q-8 -4 -12 -2" stroke="${G}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ cross:`<path d="M2 58 Q32 40 62 58Z" fill="${G}" ${SW}/><path d="M10 54 l6 -4 M22 50 l6 -4 M40 48 l6 4 M52 52 l6 4" stroke="#bcd2a0" stroke-width="2.5" stroke-linecap="round"/><path d="M28 50 V22 H20 V14 H28 V6 H36 V14 H44 V22 H36 V50Z" fill="#d8d2c4" ${SW}/>`,
+ corton:`<path d="M2 58 C14 30 24 22 32 22 C40 22 50 30 62 58Z" fill="#7da35a" ${SW}/><path d="M20 30 C24 18 40 18 44 30 C38 26 26 26 20 30Z" fill="#244a33" ${SW}/>`+[[24,24],[30,19],[36,19],[41,24]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#244a33"/>`).join("")+`<path d="M12 50 l8 -8 M20 54 l10 -10 M34 54 l10 -10 M44 54 l8 -8" stroke="#d9e4b8" stroke-width="2" stroke-linecap="round"/>`,
+ bottle:`<path d="M24 58 V30 C24 22 28 20 28 14 V4 h8 V14 C36 20 40 22 40 30 V58Z" fill="#5a1d2a" ${SW}/><rect x="25" y="34" width="14" height="14" fill="${W}" ${SW}/><text x="32" y="44.5" text-anchor="middle" font-size="9" font-weight="700" font-family="Cormorant Garamond" fill="${R}">P</text><path d="M44 46 H56 C56 54 54 56 50 56 C46 56 44 54 44 46Z" fill="${R}" ${SW}/>`,
+ gate:`<path d="M8 58 V30 H18 V58 M46 58 V30 H56 V58" fill="#d8d2c4" ${SW}/><path d="M18 34 C18 18 46 18 46 34" fill="none" stroke="${K}" stroke-width="6"/><path d="M18 34 C18 18 46 18 46 34" fill="none" stroke="#d8d2c4" stroke-width="3"/><rect x="20" y="8" width="24" height="9" fill="${W}" ${SW}/><text x="32" y="15" text-anchor="middle" font-size="5" font-weight="700" font-family="Noto Sans KR" fill="${K}">MONTRACHET</text><path d="M24 58 V44 h16 V58" fill="#c7cf6a" ${SW}/>`,
+ helmet:`<path d="M14 44 C14 24 22 14 32 14 C42 14 50 24 50 44Z" fill="${O}" ${SW}/><path d="M10 44 H54" ${SW}/><path d="M14 30 C6 26 4 18 6 12 C10 18 14 20 18 22" fill="${W}" ${SW}/><path d="M50 30 C58 26 60 18 58 12 C54 18 50 20 46 22" fill="${W}" ${SW}/><path d="M22 50 h20 M26 56 h12" stroke="${R}" stroke-width="3" stroke-linecap="round"/>`,
+ solutre:`<path d="M2 58 L14 50 L22 28 L34 14 L40 16 L46 30 L54 44 L62 50 V58Z" fill="#d8cfb8" ${SW}/><path d="M34 14 L36 40 M40 16 L44 36" stroke="#a49a83" stroke-width="2"/><path d="M2 58 Q20 50 40 54 Q52 56 62 52" fill="none" stroke="${G}" stroke-width="3"/><path d="M8 58 l4 -3 M18 58 l4 -3 M28 58 l4 -3" stroke="${G}" stroke-width="2"/>`,
+ truffe:`<ellipse cx="32" cy="44" rx="26" ry="10" fill="#f3d36b" ${SW}/><path d="M24 42 q8 -4 16 0" stroke="${G}" stroke-width="2" fill="none"/><circle cx="36" cy="24" r="13" fill="#2b2420" ${SW}/>`+[[30,20],[38,18],[42,26],[32,28],[36,32]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#5b4c40"/>`).join("")+`<path d="M16 46 l8 -2 M40 48 l6 -1" stroke="#2b2420" stroke-width="2.5" stroke-linecap="round"/>`,
+ steak:`<ellipse cx="32" cy="40" rx="28" ry="16" fill="${W}" ${SW}/><path d="M14 38 C14 28 30 24 42 28 C52 32 52 44 42 48 C30 52 14 48 14 38Z" fill="#8e3b2e" ${SW}/><path d="M22 34 L30 46 M30 30 L38 44 M38 30 L44 40" stroke="#5a2018" stroke-width="2.2"/><path d="M38 36 c3 -2 6 0 4 3" stroke="#f0d9c8" stroke-width="2" fill="none"/>`,
+ lapin:`<ellipse cx="32" cy="42" rx="28" ry="14" fill="${W}" ${SW}/><path d="M12 42 C14 34 28 32 40 34 C50 36 52 44 44 48 C34 52 16 50 12 42Z" fill="#e3a84a" ${SW}/><path d="M18 42 c4 -3 8 -3 12 0 M30 44 c4 -3 8 -3 12 0" stroke="#b07a1e" stroke-width="2" fill="none"/><path d="M42 12 C40 6 44 4 46 10 L46 18 M50 12 C50 6 54 6 54 12 L52 18" fill="#fff" ${SW}/><circle cx="49" cy="22" r="6" fill="#fff" ${SW}/><circle cx="51" cy="21" r="1.2" fill="${K}"/>`,
+ bourguignon:`<path d="M6 30 H58 C58 48 46 56 32 56 C18 56 6 48 6 30Z" fill="#3a2a22" ${SW}/><ellipse cx="32" cy="30" rx="26" ry="7" fill="#6e1a28" ${SW}/>`+[[20,29,"#7a3a26"],[32,31,"#7a3a26"],[42,28,"#7a3a26"],[27,27,"#e07b2a"],[38,32,"#e07b2a"],[47,31,"#8a6a4a"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`).join("")+`<path d="M26 22 q-3 -6 0 -12 M38 22 q-3 -6 0 -12" stroke="${K}" stroke-width="2" fill="none"/>`,
+ bresse:`<path d="M14 40 C14 28 24 24 34 26 C44 28 52 34 52 42 C52 50 42 54 32 54 C22 54 14 50 14 40Z" fill="#fff" ${SW}/><path d="M40 28 C40 20 44 14 50 16 C54 18 54 24 50 28" fill="#fff" ${SW}/><path d="M46 14 l2 -6 l3 5 l3 -5 l1 7" fill="#d23c3c" ${SW}/><circle cx="50" cy="20" r="1.4" fill="${K}"/><path d="M54 21 l5 2 l-5 1" fill="${O}" ${SW}/><path d="M26 54 V60 M36 54 V60" stroke="#2b4c9b" stroke-width="3.5" stroke-linecap="round"/><path d="M22 38 q8 6 16 0" stroke="${K}" stroke-width="2" fill="none"/>`,
+ chevre:[[18,40],[38,34],[46,48]].map(([x,y])=>`<path d="M${x-9} ${y} V${y+10} C${x-9} ${y+13} ${x+9} ${y+13} ${x+9} ${y+10} V${y}" fill="#f5f1e6" ${SW}/><ellipse cx="${x}" cy="${y}" rx="9" ry="3.5" fill="#fbf8ef" ${SW}/>`).join("")+`<path d="M8 22 q6 -8 10 0 M44 18 l6 -6" stroke="${G}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+ pochouse:`<path d="M6 30 H58 C58 48 46 56 32 56 C18 56 6 48 6 30Z" fill="${W}" ${SW}/><ellipse cx="32" cy="30" rx="26" ry="7" fill="#f2deb0" ${SW}/><path d="M16 30 C22 24 32 24 38 30 C32 34 22 34 16 30Z M38 30 L44 25 V35Z" fill="#9aa7ad" ${SW}/><circle cx="20" cy="29" r="1.2" fill="${K}"/><circle cx="48" cy="30" r="2.5" fill="${G}"/><circle cx="12" cy="31" r="2" fill="#c98a3a"/>`
+});
+Object.assign(DISH_NAME,{truffe:"부르고뉴 트러플",steak:"샤롤레 소고기",lapin:"토끼 머스터드 요리",bourguignon:"뵈프 부르기뇽",bresse:"브레스 닭 크림 요리",chevre:"샤롤레 염소 치즈",pochouse:"포슈즈"});
+
+const MONTHS=["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
+const SEASON=[
+ ["겨울","포도나무 가지치기 철. 서리 내린 밭 사이로 연기가 오릅니다."],
+ ["겨울","가지치기한 덩굴을 밭에서 태우는 계절이에요."],
+ ["초봄","수액이 오르고, 와인 업계가 부르고뉴로 모여듭니다."],
+ ["봄","새싹이 트는 달. 늦서리가 가장 무서운 때예요."],
+ ["봄","잎이 펼쳐지고 밭 사이 산책길이 푸르러집니다."],
+ ["초여름","포도꽃이 피는 달. 올해 수확량이 이때 정해져요."],
+ ["여름","초록 포도알이 맺히고 마을마다 여름 축제가 열려요."],
+ ["한여름","포도가 색을 바꾸는 베레종(véraison)의 계절."],
+ ["수확철","방당주(vendanges)! 마을 전체가 포도를 땁니다."],
+ ["가을","언덕이 금빛과 붉은빛으로 물들어요."],
+ ["늦가을","새 빈티지가 오크통 속에서 잠들고, 경매가 열립니다."],
+ ["초겨울","셀러는 조용하고 마을엔 크리스마스 시장이 섭니다."]
+];
+
+const V={
+ chablis:{icon:"oyster",dish:"gougere",fr:"Chablis",ko:"샤블리",x:62,y:52,ink:"#357a5b",
+  story:"코트 도르에서 북서쪽으로 한참 떨어진 부르고뉴의 북쪽 끝이에요. 샤르도네만으로 만드는 날카롭고 미네랄 가득한 화이트가 이 마을의 얼굴입니다. 비밀은 발밑에 있어요. 포도밭 흙을 파 보면 <strong>작은 굴 화석</strong>이 촘촘히 박혀 있죠.",
+  q:"샤블리의 키메리지안 토양에서 흔히 발견되는 화석은?",opts:["작은 굴 껍데기","공룡 뼈","산호초"],a:0,
+  why:"아주 오래전 이곳은 얕은 바다였어요. 그때 살던 작은 굴이 석회질 토양에 화석으로 남았습니다.",
+  food:{q:"샤블리 한 잔 옆에 놓일 부르고뉴식 안주는?",opts:["구제르 (치즈를 넣은 작은 슈 빵)", "뵈프 부르기뇽", "팽 데피스 (향신료 꿀빵)"],a:0,why:"구운 치즈 향의 바삭한 구제르는 샤블리의 산미와 짭짤함을 살려 줘요. 부르고뉴 시음장의 단골 안주예요."}},
+ dijon:{icon:"mustard",dish:"kir",fr:"Dijon",ko:"디종",x:236,y:120,ink:"#8c2a3a",
+  story:"부르고뉴 공국의 수도였던 도시예요. 공작 궁전과 지붕 타일이 반짝이는 노트르담 성당을 지나면, 2022년에 문을 연 <strong>국제 미식·와인 센터</strong>가 기다립니다. 그랑크뤼 길이 여기서 남쪽으로 시작돼요.",
+  q:"디종이 이름을 붙여 전 세계에 알린 특산품은?",opts:["트러플 오일","머스터드","카망베르 치즈"],a:1,
+  why:"디종 머스터드는 이제 하나의 제조 방식 이름이 될 만큼 유명해요. 원래는 신 포도즙(verjus)으로 겨자를 갰답니다.",
+  food:{q:"디종에서 태어난 아페리티프 키르(Kir)는 무엇을 섞을까요?",opts:["레드 와인 + 레몬", "알리고테 화이트 + 크렘 드 카시스", "샴페인 + 오렌지 주스"],a:1,why:"디종 시장을 지낸 키르 신부의 이름을 딴 칵테일이에요. 산뜻한 알리고테에 디종 특산 카시스 리큐어를 더해요."}},
+ gevrey:{icon:"bicorne",dish:"cocotte",fr:"Gevrey-Chambertin",ko:"주브레샹베르탱",x:212,y:196,ink:"#8c2a3a",
+  story:"코트 드 뉘에서 가장 많은 <strong>그랑크뤼 9곳</strong>을 품은 마을이에요. 그중 샹베르탱은 힘 있고 깊은 피노 누아로 유명하죠. 원정 중에도 이 와인만큼은 챙겼다는 황제의 이야기가 전해집니다.",
+  q:"샹베르탱을 즐겨 마신 것으로 유명한 인물은?",opts:["루이 14세","나폴레옹","잔 다르크"],a:1,
+  why:"나폴레옹이 물을 타서 마실 정도로 샹베르탱을 좋아했다는 일화가 유명해요.",
+  food:{q:"힘 있는 샹베르탱과 짝을 이룰 부르고뉴 요리는?",opts:["코코뱅 (레드 와인에 졸인 닭)", "에스카르고", "구제르"],a:0,why:"레드 와인에 오래 졸인 코코뱅은 샹베르탱의 깊은 과실 향과 잘 맞아요. 원래 수탉을 와인에 졸이던 농가 요리예요."}},
+ vougeot:{icon:"clos",dish:"citeaux",fr:"Vougeot",ko:"부조",x:196,y:252,ink:"#241e1a",
+  story:"돌담으로 둘러싸인 거대한 포도밭 <strong>클로 드 부조</strong>. 중세 시토회 수도사들이 일구고 담을 쌓았어요. 지금은 약 80명의 생산자가 이 한 밭을 나눠 가지고 있습니다. 밭 한가운데 성은 타스트뱅 기사단의 본부예요.",
+  q:"클로 드 부조에 담을 쌓고 포도밭을 일군 사람들은?",opts:["시토회 수도사","로마 군단","부르고뉴 공작의 기사들"],a:0,
+  why:"시토회 수도사들은 땅마다 와인 맛이 달라진다는 것을 기록했어요. 이것이 '클리마' 개념의 뿌리가 됐습니다.",
+  food:{q:"클로 드 부조 레드와 함께 맛볼 치즈는? 같은 수도회에서 탄생했어요.",opts:["카망베르", "시토 (Cîteaux) 수도원 치즈", "브리"],a:1,why:"클로 드 부조를 일군 시토회의 본산, 시토 수도원에서 지금도 수도사들이 만드는 치즈예요. 부드럽고 은은해서 섬세한 레드와 잘 어울립니다."}},
+ nuits:{icon:"tastevin",dish:"meurette",fr:"Nuits-Saint-Georges",ko:"뉘생조르주",x:184,y:302,ink:"#8c2a3a",
+  story:"코트 드 뉘라는 이름을 준 마을이에요. 1934년, 와인이 팔리지 않던 대공황 시기에 와인 생산자들이 이곳 지하 저장고에 모여 <strong>타스트뱅 기사단</strong>을 만들었습니다. 흥겨운 연회로 부르고뉴 와인을 알리기 위해서였죠.",
+  q:"뉘생조르주 마을에 있는 그랑크뤼 밭은 몇 곳일까요?",opts:["9곳","3곳","한 곳도 없다"],a:2,
+  why:"이름난 마을이지만 그랑크뤼는 없어요. 대신 41개에 이르는 프르미에 크뤼가 실력자로 꼽힙니다.",
+  food:{q:"뉘생조르주 레드 와인 소스로 만드는 부르고뉴 아침 요리는?",opts:["외 앙 뫼레트 (레드 와인 소스 수란)", "크로크 무슈", "키슈 로렌"],a:0,why:"수란에 레드 와인과 베이컨, 양파로 만든 뫼레트 소스를 끼얹어요. 요리에 쓴 와인과 같은 와인을 곁들이는 게 부르고뉴식이에요."}},
+ beaune:{icon:"roof",dish:"escargot",fr:"Beaune",ko:"본",x:150,y:372,ink:"#ecb52a",
+  story:"부르고뉴 와인의 수도. 노랑·초록·검정·빨강 <strong>유약 타일 지붕</strong>이 빛나는 오텔 디유는 1443년 니콜라 롤랭과 그의 아내 기곤 드 살랭이 가난한 이들을 위해 세운 병원이에요. 그 포도밭의 와인이 지금도 매년 자선 경매에 오릅니다.",
+  q:"오텔 디유(오스피스 드 본)가 세워진 해는?",opts:["1443년","1789년","1859년"],a:0,
+  why:"1443년에 세워졌고, 와인 경매는 1859년에 처음 열렸어요. 이 여권 맨 위의 무늬도 오텔 디유 지붕에서 가져왔습니다.",
+  food:{q:"본의 비스트로에서 화이트 와인과 함께 주문할 명물은?",opts:["에스카르고 드 부르고뉴", "푸아그라", "부야베스"],a:0,why:"마늘과 파슬리 버터를 듬뿍 채워 구운 부르고뉴 달팽이예요. 버터의 풍미를 산뜻한 부르고뉴 화이트가 깔끔하게 씻어 줍니다."}},
+ volnay:{icon:"village",dish:"persille",fr:"Volnay",ko:"볼네",x:126,y:420,ink:"#8c2a3a",
+  story:"언덕 위에 작은 마을이 오밀조밀 모여 있어요. 코트 드 본에서 가장 <strong>섬세하고 우아한 레드</strong>를 만드는 곳으로 꼽힙니다. 2027년 1월, 부르고뉴 최대의 와인 축제 생 뱅상 투르낭트가 이 마을에서 열려요.",
+  q:"볼네 와인을 만드는 주된 포도 품종은?",opts:["가메","피노 누아","샤르도네"],a:1,
+  why:"볼네는 거의 레드만 만드는 마을이에요. 꽃향기와 비단 같은 질감의 피노 누아가 특징입니다.",
+  food:{q:"부활절 무렵 즐기는 부르고뉴 전통 냉햄 요리는? 가벼운 볼네와 잘 맞아요.",opts:["잠봉 페르실레 (파슬리 햄 젤리)", "하몽", "프로슈토"],a:0,why:"파슬리와 햄을 와인 젤리로 굳힌 요리예요. 섬세한 피노 누아의 산미가 햄의 짭짤함과 균형을 이뤄요."}},
+ meursault:{icon:"chardonnay",dish:"epoisses",fr:"Meursault",ko:"뫼르소",x:104,y:462,ink:"#ecb52a",
+  story:"부드럽고 고소한 화이트의 고향이에요. 매년 11월 오스피스 경매 다음 날, 이 마을 성에서 <strong>라 폴레</strong>가 열려요. 참석자들이 저마다 와인을 들고 와 나누어 마시는 점심 잔치입니다.",
+  q:"뫼르소의 이름난 화이트 와인 품종은?",opts:["소비뇽 블랑","샤르도네","알리고테"],a:1,
+  why:"뫼르소 샤르도네는 버터와 헤이즐넛을 떠올리게 하는 풍성함으로 사랑받아요.",
+  food:{q:"뫼르소와 함께 맛볼 부르고뉴의 냄새 강한 치즈는?",opts:["에푸아스 (마르로 껍질을 닦은 치즈)", "파르미지아노", "고르곤졸라"],a:0,why:"에푸아스는 부르고뉴 브랜디인 마르 드 부르고뉴로 껍질을 닦아 숙성해요. 향이 강하지만 크리미해서 풍성한 뫼르소 화이트와 잘 맞습니다."}}
+};
+
+Object.assign(V,{
+ chambolle:{icon:"flower",dish:"truffe",fr:"Chambolle-Musigny",ko:"샹볼뮈지니",ink:"#8c2a3a",
+  story:"좁은 골짜기 입구에 숨은 작은 마을. 부르고뉴에서 가장 <strong>섬세하고 향기로운 레드</strong>를 만든다는 평을 듣습니다. 석회질이 많은 가벼운 흙이 꽃향기 가득한 피노 누아를 키워요.",
+  q:"샹볼뮈지니 마을에 있는 그랑크뤼는?",opts:["뮈지니 (Musigny)","몽라셰 (Montrachet)","코르통 (Corton)"],a:0,
+  why:"뮈지니와 본마르, 두 그랑크뤼가 있어요. 뮈지니는 레드와 화이트가 모두 그랑크뤼로 인정되는 드문 밭이에요.",
+  food:{q:"숙성된 샹볼 레드와 함께 가을에 맛볼 부르고뉴 특산물은?",opts:["부르고뉴 트러플 오믈렛","굴 플래터","훈제 연어"],a:0,why:"가을이면 부르고뉴 숲에서 트러플이 나요. 숙성된 피노 누아의 버섯·숲 향이 트러플과 겹치며 잘 어울립니다."}},
+ vosne:{icon:"cross",dish:"steak",fr:"Vosne-Romanée",ko:"본로마네",ink:"#8c2a3a",
+  story:"세계에서 가장 비싼 와인 중 하나, <strong>로마네콩티</strong>가 나는 마을이에요. 포도밭 끝에 서 있는 낡은 돌 십자가가 순례자들의 기념사진 명소입니다. 밭에는 들어가지 말고 길에서만 보는 게 예의예요.",
+  q:"로마네콩티 포도밭의 크기는 어느 정도일까요?",opts:["약 1.8헥타르","약 50헥타르","약 200헥타르"],a:0,
+  why:"축구장 두 개 남짓한 1.8헥타르 정도예요. 이 작은 밭에서 해마다 몇천 병만 나옵니다.",
+  food:{q:"힘 있는 본로마네 레드와 어울리는 부르고뉴 남부의 명품 소고기는?",opts:["샤롤레 (Charolais) 소고기","와규","앵거스"],a:0,why:"샤롤레는 부르고뉴 남쪽 샤롤 지역에서 이름을 딴 흰 소 품종이에요. 구운 소고기의 육즙이 본로마네의 향신료 향과 잘 맞아요."}},
+ aloxe:{icon:"corton",dish:"lapin",fr:"Aloxe-Corton",ko:"알록스코르통",ink:"#357a5b",
+  story:"꼭대기에 숲 모자를 쓴 둥근 <strong>코르통 언덕</strong>이 마을 뒤에 솟아 있어요. 레드 그랑크뤼 코르통과 화이트 그랑크뤼 코르통샤를마뉴가 이 언덕을 둘러싸고 있습니다.",
+  q:"샤를마뉴 대제가 이 언덕에 화이트 포도를 심게 했다는 전설의 이유는?",opts:["흰 수염에 레드 와인이 묻지 않도록","세금을 줄이려고","수도사들의 부탁으로"],a:0,
+  why:"나이 든 황제의 흰 수염이 레드 와인에 물드는 걸 왕비가 싫어했다는 전설이 전해져요. 그래서 이름이 코르통샤를마뉴가 됐다고 합니다.",
+  food:{q:"코르통 레드와 함께하는 부르고뉴 가정식은?",opts:["디종 머스터드 소스 토끼 요리","라자냐","타코"],a:0,why:"토끼고기를 디종 머스터드와 크림으로 조린 '라팽 아 라 무타르드'예요. 머스터드의 톡 쏘는 맛을 코르통의 탄탄한 구조가 받쳐 줍니다."}},
+ pommard:{icon:"bottle",dish:"bourguignon",fr:"Pommard",ko:"포마르",ink:"#5a1d2a",
+  story:"볼네 바로 옆 마을인데 와인 성격은 정반대예요. 볼네가 비단이라면 포마르는 <strong>벨벳 같은 힘</strong>. 레 뤼지앵, 레 제프노 같은 프르미에 크뤼가 이름났어요.",
+  q:"포마르 레드 와인의 특징으로 맞는 것은?",opts:["단단하고 힘 있는 구조","가볍고 달콤한 맛","거품이 있는 스파클링"],a:0,
+  why:"점토가 많은 토양 덕분에 타닌이 단단하고 오래 숙성되는 레드가 나와요.",
+  food:{q:"힘 있는 포마르와 짝을 이룰 부르고뉴 대표 요리는?",opts:["뵈프 부르기뇽","에스카르고","구제르"],a:0,why:"소고기를 레드 와인에 오래 끓인 스튜예요. 진한 소스에는 구조가 단단한 포마르가 잘 맞아요."}},
+ puligny:{icon:"gate",dish:"bresse",fr:"Puligny-Montrachet",ko:"퓔리니몽라셰",ink:"#ecb52a",
+  story:"세계 최고의 화이트로 꼽히는 <strong>몽라셰</strong>의 마을이에요. 그랑크뤼 밭 입구의 돌 아치 앞은 화이트 와인 애호가들의 성지랍니다. 지하수가 높아 셀러를 깊게 파지 못하는 것도 이 마을의 특징이에요.",
+  q:"'몽라셰는 무릎을 꿇고 모자를 벗고 마셔야 한다'고 말한 작가는?",opts:["알렉상드르 뒤마","빅토르 위고","오노레 드 발자크"],a:0,
+  why:"『삼총사』의 작가 뒤마가 남긴 말로 전해져요. 그만큼 경건하게 마셔야 할 와인이라는 뜻이에요.",
+  food:{q:"퓔리니몽라셰 화이트와 고전적으로 짝을 이루는 요리는?",opts:["브레스 닭 크림 요리","매운 닭볶음탕","치킨 너겟"],a:0,why:"파란 다리, 흰 깃털, 붉은 볏의 브레스 닭은 프랑스 국기 색을 닮았어요. 크림 소스로 조리면 풍성한 퓔리니 화이트와 완벽하게 어울립니다."}},
+ mercurey:{icon:"helmet",dish:"chevre",fr:"Mercurey",ko:"메르퀴레",ink:"#357a5b",
+  story:"코트 도르 남쪽, <strong>코트 샬로네즈</strong>에서 가장 큰 마을 아펠라시옹이에요. 이름난 이웃보다 값이 합리적이라 부르고뉴를 처음 배우는 사람에게 좋은 출발점입니다.",
+  q:"메르퀴레라는 마을 이름은 어디에서 왔다고 전해질까요?",opts:["로마 신 메르쿠리우스","수은 광산","중세 기사의 이름"],a:0,
+  why:"로마 시대 이곳에 메르쿠리우스 신전이 있었다는 데서 이름이 왔다고 전해져요.",
+  food:{q:"메르퀴레 화이트와 함께할 부르고뉴 남부의 AOP 치즈는?",opts:["샤롤레 염소 치즈","파르미지아노","체다"],a:0,why:"샤롤레 지역에서 만드는 원통형 염소젖 치즈예요. 산뜻한 산미가 메르퀴레 화이트와 잘 맞습니다."}},
+ pouilly:{icon:"solutre",dish:"pochouse",fr:"Pouilly-Fuissé",ko:"푸이퓌세",ink:"#ecb52a",
+  story:"부르고뉴 남쪽 끝 <strong>마코네</strong>. 뱃머리처럼 솟은 솔뤼트레 바위가 포도밭을 내려다봐요. 2020년 빈티지부터 이곳에 마코네 최초의 프르미에 크뤼가 생겼습니다.",
+  q:"솔뤼트레 바위의 이름에서 따온 것은?",opts:["구석기 시대 '솔뤼트레기' 문화","프랑스 국가 이름","샴페인 품종"],a:0,
+  why:"바위 아래에서 구석기 유적이 대량으로 발견됐어요. 그래서 한 시대의 이름이 이 바위에서 왔습니다.",
+  food:{q:"푸이퓌세와 함께할 손 강 유역의 향토 요리는?",opts:["포슈즈 (민물고기 화이트 와인 스튜)","피시 앤 칩스","회덮밥"],a:0,why:"민물고기를 화이트 와인과 크림으로 끓인 손 강 유역의 향토 요리예요. 같은 화이트를 곁들이는 게 정석이에요."}}
+});
+const LAYOUT={chablis:[62,52,"R"],dijon:[252,108,"L"],gevrey:[232,172,"L"],chambolle:[220,214,"L"],vougeot:[210,256,"L"],vosne:[200,298,"R"],nuits:[190,340,"L"],aloxe:[172,398,"R"],beaune:[158,442,"L"],pommard:[146,484,"R"],volnay:[136,524,"L"],meursault:[124,564,"L"],puligny:[112,604,"R"],mercurey:[124,676,"R"],pouilly:[152,744,"R"]};
+for(const k in LAYOUT){V[k].x=LAYOUT[k][0];V[k].y=LAYOUT[k][1];V[k].side=LAYOUT[k][2];}
+const ORDER=["chablis","dijon","gevrey","chambolle","vougeot","vosne","nuits","aloxe","beaune","pommard","volnay","meursault","puligny","mercurey","pouilly"];
+
+const PRODUCERS={
+ chablis:[["Domaine François Raveneau","도멘 프랑수아 라브노","샤블리 그랑크뤼의 전설로 꼽히는 가족 도멘"],["Domaine Vincent Dauvissat","도멘 뱅상 도비사","오래된 오크통으로 깊이를 더한 샤블리"],["Domaine William Fèvre","도멘 윌리엄 페브르","샤블리 그랑크뤼 밭을 가장 많이 가진 생산자 중 하나"]],
+ dijon:[["Domaine Bruno Clair","도멘 브뤼노 클레르","디종 바로 남쪽 마르사네를 대표하는 도멘"],["Domaine Sylvain Pataille","도멘 실뱅 파타유","알리고테로 주목받는 마르사네의 생산자"],["Domaine Charles Audoin","도멘 샤를 오두앵","마르사네 밭 구획별 와인으로 알려진 가족 도멘"]],
+ gevrey:[["Domaine Armand Rousseau","도멘 아르망 루소","샹베르탱의 기준으로 꼽히는 도멘"],["Domaine Claude Dugat","도멘 클로드 뒤가","작은 규모, 높은 명성의 가족 도멘"],["Domaine Denis Mortet","도멘 드니 모르테","진하고 힘 있는 주브레 스타일"]],
+ chambolle:[["Domaine Comte Georges de Vogüé","도멘 콩트 조르주 드 보귀에","뮈지니 밭의 대부분을 소유한 도멘"],["Domaine Georges Roumier","도멘 조르주 루미에","본마르와 뮈지니로 이름난 가족 도멘"],["Domaine Ghislaine Barthod","도멘 질렌 바르토","샹볼 프르미에 크뤼의 섬세함을 보여주는 도멘"]],
+ vougeot:[["Château de la Tour","샤토 드 라 투르","클로 드 부조 담장 안에 셀러를 둔 최대 소유자"],["Domaine Bertagna","도멘 베르타냐","부조 마을의 도멘, 클로 드 부조와 부조 프르미에 크뤼 생산"],["Domaine de la Vougeraie","도멘 드 라 부즈레","화이트 프르미에 크뤼 '클로 블랑 드 부조'로 유명"]],
+ vosne:[["Domaine de la Romanée-Conti","도멘 드 라 로마네콩티","로마네콩티와 라 타슈를 단독 소유"],["Domaine Leroy","도멘 르루아","비오디나미를 일찍 도입한 랄루 비즈 르루아의 도멘"],["Domaine Méo-Camuzet","도멘 메오카뮈제","앙리 자이에의 가르침을 이어받은 도멘"]],
+ nuits:[["Domaine Henri Gouges","도멘 앙리 구주","뉘생조르주 프르미에 크뤼의 대표 주자"],["Domaine Robert Chevillon","도멘 로베르 셰비용","오래된 포도나무의 뉘생조르주로 유명"],["Maison Joseph Faiveley","메종 조제프 페블레","1825년 이 마을에서 시작한 메종"]],
+ aloxe:[["Maison Louis Latour","메종 루이 라투르","알록스코르통의 샤토 코르통 그랑세를 소유"],["Domaine Comte Senard","도멘 콩트 스나르","알록스코르통 마을의 역사 깊은 가족 도멘"],["Domaine Bonneau du Martray","도멘 보노 뒤 마르트레","이웃 페르낭베르줄레스, 코르통샤를마뉴의 상징"]],
+ beaune:[["Maison Joseph Drouhin","메종 조제프 드루앵","본 지하에 중세 셀러를 가진 메종"],["Maison Louis Jadot","메종 루이 자도","본에 본사를 둔 대표 네고시앙"],["Bouchard Père & Fils","부샤르 페르 에 피스","샤토 드 본의 성채 셀러로 유명"]],
+ pommard:[["Château de Pommard","샤토 드 포마르","포마르를 대표하는 역사 깊은 샤토"],["Domaine du Comte Armand","도멘 뒤 콩트 아르망","단독 소유 밭 클로 데 제프노로 유명"],["Domaine de Courcel","도멘 드 쿠르셀","프르미에 크뤼 그랑 클로 데 제프노의 가족 도멘"]],
+ volnay:[["Domaine Marquis d'Angerville","도멘 마르키 당제르빌","단독 소유 밭 클로 데 뒥으로 유명"],["Domaine de Montille","도멘 드 몽티유","볼네와 포마르의 우아한 레드"],["Domaine Michel Lafarge","도멘 미셸 라파르주","비오디나미로 가꾸는 볼네의 가족 도멘"]],
+ meursault:[["Domaine des Comtes Lafon","도멘 데 콩트 라퐁","뫼르소 프르미에 크뤼의 명가"],["Domaine Roulot","도멘 룰로","밭 이름을 붙인 마을급 뫼르소로 이름난 도멘"],["Domaine Coche-Dury","도멘 코슈뒤리","구하기 어려운 컬트 화이트로 유명"]],
+ puligny:[["Domaine Leflaive","도멘 를레브","비오디나미 화이트의 선구자"],["Domaine Étienne Sauzet","도멘 에티엔 소제","퓔리니의 정교한 화이트를 만드는 도멘"],["Domaine Jacques Carillon","도멘 자크 카리용","16세기부터 이어온 퓔리니의 가족 도멘"]],
+ mercurey:[["Château de Chamirey","샤토 드 샤미레","메르퀴레의 역사 깊은 샤토"],["Domaine Michel Juillot","도멘 미셸 쥐요","메르퀴레를 알린 대표 가족 도멘"],["Domaine François Raquillet","도멘 프랑수아 라키예","메르퀴레 밭 구획별 와인으로 알려진 가족 도멘"]],
+ pouilly:[["Château-Fuissé","샤토퓌세","푸이퓌세를 대표하는 샤토"],["Domaine J.A. Ferret","도멘 J.A. 페레","밭 구획별 푸이퓌세를 처음 선보인 도멘"],["Domaine Guffens-Heynen","도멘 귀펜에냉","베르지송 마을의 작은 컬트 도멘"]]
+};
+function producersBlock(k){
+  const list=PRODUCERS[k]; if(!list) return "";
+  return `<div class="prod"><div class="ql">이 마을에서 가장 유명한 와이너리</div><ol>${list.map(([fr,ko,n])=>`<li><b>${fr}</b><span class="pk">${ko}</span><span class="pn">${n}</span></li>`).join("")}</ol></div>`;
+}
+
+const NEAR={
+ chablis:{sights:[["L'Obédiencerie","오베디앙스리","중세 수도사들의 옛 와인 저장고","L'Obédiencerie Chablis"],["Abbaye de Pontigny","퐁티니 수도원","시토회의 큰 수도원 성당, 차로 약 20분","Abbaye de Pontigny"]],food:[],nofood:"2026년 기준 마을 안에 미슐랭 스타 레스토랑은 없어요."},
+ dijon:{sights:[["Palais des Ducs et des États de Bourgogne","부르고뉴 공작 궁전","궁전 안에 디종 미술관이 있어요","Palais des Ducs Dijon"],["Cité Internationale de la Gastronomie et du Vin","국제 미식·와인 센터","2022년 문을 연 미식 복합 공간","Cité Internationale de la Gastronomie et du Vin Dijon"],["La Chouette de Notre-Dame","노트르담 성당의 부엉이","왼손으로 만지면 행운이 온다는 작은 조각","Chouette Notre-Dame Dijon"]],food:[["William Frachot","윌리엄 프라쇼","미슐랭 2스타","William Frachot Dijon"],["La Maison des Cariatides","라 메종 데 카리아티드","미슐랭 1스타 · 2026년 신규","Maison des Cariatides Dijon"],["Loiseau des Ducs","루아조 데 뒤크","미슐랭 1스타","Loiseau des Ducs Dijon"]]},
+ gevrey:{sights:[["Château de Gevrey-Chambertin","주브레샹베르탱 성","13세기 요새형 성과 지하 셀러","Château de Gevrey-Chambertin"]],food:[["La Table d'Hôtes - La Rôtisserie du Chambertin","라 타블 도트","미슐랭 1스타","Rôtisserie du Chambertin Gevrey-Chambertin"]]},
+ chambolle:{sights:[["Église Saint-Barthélemy","생바르텔레미 성당","16세기 벽화가 남아 있는 마을 성당","Église Saint-Barthélemy Chambolle-Musigny"]],food:[],nofood:"마을 안 미슐랭 스타 레스토랑은 없어요. 이웃 주브레샹베르탱의 라 타블 도트(1스타)가 가까워요."},
+ vougeot:{sights:[["Château du Clos de Vougeot","클로 드 부조 성","수도사들의 압착기와 타스트뱅 기사단의 만찬장","Château du Clos de Vougeot"]],food:[],nofood:"마을 안 미슐랭 스타 레스토랑은 없어요."},
+ vosne:{sights:[["Croix de la Romanée-Conti","로마네콩티 돌 십자가","밭 안에는 들어가지 말고 길에서 보기","Romanée-Conti vineyard Vosne-Romanée"]],food:[],nofood:"마을 안 미슐랭 스타 레스토랑은 없어요."},
+ nuits:{sights:[["Abbaye de Cîteaux","시토 수도원","시토회의 본산, 지금도 수도사들이 치즈를 만들어요","Abbaye de Cîteaux"]],food:[],nofood:"2026년 기준 마을 안에 미슐랭 스타 레스토랑은 없어요."},
+ aloxe:{sights:[["Montagne de Corton","코르통 언덕","숲 모자를 쓴 언덕을 도는 포도밭 산책길","Montagne de Corton"]],food:[["Le Charlemagne","르 샤를마뉴","미슐랭 1스타 · 이웃 페르낭베르줄레스","Le Charlemagne Pernand-Vergelesses"]]},
+ beaune:{sights:[["Hôtel-Dieu - Hospices de Beaune","오텔 디유","유약 타일 지붕의 15세기 병원 박물관","Hospices de Beaune Hôtel-Dieu"],["Cité des Climats et vins de Bourgogne","시테 데 클리마","부르고뉴 와인과 클리마를 배우는 전시관","Cité des Climats et vins de Bourgogne Beaune"]],food:[["Le Carmin","르 카르맹","미슐랭 1스타","Le Carmin Beaune"],["Clos du Cèdre","클로 뒤 세드르","미슐랭 1스타","Clos du Cèdre Beaune"],["Table de Levernois","타블 드 르베르누아","미슐랭 1스타 · 이웃 르베르누아","Table de Levernois"]]},
+ pommard:{sights:[["Château de Pommard","샤토 드 포마르","포마르를 대표하는 역사 깊은 샤토","Château de Pommard"]],food:[["Auprès du Clocher","오프레 뒤 클로셰","미슐랭 1스타 · 2026년 신규","Auprès du Clocher Pommard"]]},
+ volnay:{sights:[["Église Notre-Dame de Volnay","볼네 노트르담 성당","언덕 위 성당 앞에서 내려다보는 포도밭 전망","Église Volnay"]],food:[],nofood:"마을 안 미슐랭 스타 레스토랑은 없어요. 바로 옆 포마르의 오프레 뒤 클로셰(1스타)가 가까워요."},
+ meursault:{sights:[["Château de Meursault","뫼르소 성","거대한 지하 셀러와 라 폴레가 열리는 곳","Château de Meursault"]],food:[],nofood:"2026년 기준 마을 안에 미슐랭 스타 레스토랑은 없어요."},
+ puligny:{sights:[["Le Montrachet","몽라셰 밭 돌 아치","그랑크뤼 밭 입구의 기념사진 명소","Le Montrachet Grand Cru Puligny-Montrachet"]],food:[["Ed.Em","에뎀","미슐랭 1스타 · 이웃 샤사뉴몽라셰","Ed.Em Chassagne-Montrachet"]]},
+ mercurey:{sights:[["Château de Germolles","제르몰 성","부르고뉴 공작 부인의 중세 별궁","Château de Germolles"]],food:[["Maison Lameloise","메종 라멜루아즈","미슐랭 3스타 · 이웃 샤니","Maison Lameloise Chagny"]]},
+ pouilly:{sights:[["Roche de Solutré","솔뤼트레 바위","정상까지 걸어 오르면 마코네 포도밭이 한눈에","Roche de Solutré"],["Abbaye de Cluny","클뤼니 수도원","중세 유럽 최대 수도원의 유적, 차로 약 30분","Abbaye de Cluny"]],food:[["L'O des Vignes","로 데 비뉴","미슐랭 1스타 · 퓌세","L'O des Vignes Fuissé"],["La Table de Chaintré","라 타블 드 샹트레","미슐랭 1스타 · 이웃 샹트레","La Table de Chaintré"]]}
+};
+const gmap=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.2 7-12.5A7 7 0 0 0 5 9.5C5 14.8 12 22 12 22z" fill="currentColor"/><circle cx="12" cy="9.5" r="2.6" fill="#fff"/></svg>';
+function nearBlock(k){
+  const n=NEAR[k]; if(!n) return "";
+  const row=([fr,ko,note,q],tag)=>`<li><div><b>${fr}</b><span class="nk">${ko}</span><span class="nn">${tag?`<em class="mich">${note}</em>`:note}</span></div><a class="mapbtn" href="${gmap(q)}" target="_blank" rel="noopener">${PIN}지도</a></li>`;
+  return `<div class="near"><div class="ql">주변 명소</div><ul>${n.sights.map(s=>row(s,false)).join("")}</ul>
+   <div class="ql" style="margin-top:10px">레스토랑 · 미슐랭 가이드 2026</div>${n.food.length?`<ul>${n.food.map(f=>row(f,true)).join("")}</ul>`:""}${n.nofood?`<p class="nofood">${n.nofood}</p>`:""}
+   <a class="allmap" href="${gmap(V[k].fr+" Bourgogne France")}" target="_blank" rel="noopener">${PIN}${V[k].ko} 마을 지도 열기</a></div>`;
+}
+
+const TAG={
+ chablis:["굴 화석 토양에서 나는 날카로운 샤르도네","화이트"],
+ dijon:["부르고뉴 공국의 수도, 그랑크뤼 길의 출발점","미식 도시"],
+ gevrey:["그랑크뤼 9곳, 나폴레옹이 사랑한 샹베르탱","레드"],
+ chambolle:["부르고뉴에서 가장 섬세하고 향기로운 레드","레드"],
+ vougeot:["수도사들이 돌담을 쌓은 클로 드 부조","레드"],
+ vosne:["세계에서 가장 귀한 와인, 로마네콩티의 마을","레드"],
+ nuits:["타스트뱅 기사단이 태어난 마을","레드"],
+ aloxe:["레드·화이트 그랑크뤼를 모두 품은 코르통 언덕","레드 · 화이트"],
+ beaune:["부르고뉴 와인의 수도, 오텔 디유와 자선 경매","레드 · 화이트"],
+ pommard:["벨벳처럼 힘 있는 레드","레드"],
+ volnay:["비단처럼 우아한 레드","레드"],
+ meursault:["고소하고 풍성한 화이트의 고향","화이트"],
+ puligny:["세계 최고의 화이트, 몽라셰의 마을","화이트"],
+ mercurey:["코트 샬로네즈의 합리적인 명품","레드 · 화이트"],
+ pouilly:["솔뤼트레 바위 아래, 마코네의 화이트","화이트"]
+};
+function starBadge(note){const m=note.match(/(\d)스타/);return m?`<span class="star">${'★'.repeat(+m[1])}</span>`:"";}
+function compactBlocks(k){
+  const v=V[k],n=NEAR[k],P=PRODUCERS[k];
+  const acc=(title,body)=>`<details class="acc"><summary>${title}</summary><div class="accb">${body}</div></details>`;
+  let h=`<div class="prod"><div class="ql">이 마을에서 가장 유명한 와이너리</div><ol>${P.map(([fr,ko,note])=>`<li><b>${ko}</b><span class="pf">(${fr})</span><span class="pn">${note}</span></li>`).join("")}</ol></div>`;
+  h+=`<div class="vsec"><div class="vsec-h">주변 명소</div><ul class="sights">${n.sights.map(([fr,ko,note,q])=>`<li><span class="sic">${icon(SIGHT_ICON[fr]||"cloche")}</span><div class="sx"><b>${ko}</b><span class="sn">${note}</span></div><a class="mapbtn" href="${gmap(q)}" target="_blank" rel="noopener" aria-label="${ko} 지도">${PIN}지도</a></li>`).join("")}</ul></div>`;
+  h+=`<div class="vsec"><div class="vsec-h">레스토랑 <small>미슐랭 2026</small></div>${n.food.map(([fr,ko,note,q])=>acc(`<span class="ric">${icon("chef"+((note.match(/(\d)스타/)||[0,1])[1]))}</span><b>${fr}</b>${starBadge(note)}`,`<span class="ko">${ko}</span>${note}<a class="mapbtn" href="${gmap(q)}" target="_blank" rel="noopener">${PIN}지도</a>`)).join("")}${n.nofood?`<p class="nofood">${n.nofood}</p>`:""}</div>`;
+  h+=wineMapLink(k);
+  h+=`<a class="allmap" href="${gmap(v.fr+" Bourgogne France")}" target="_blank" rel="noopener">${PIN}${v.ko} 지도 열기</a>`;
+  return h;
+}
+function glassSVG(kind){const wine=kind==="red"?"#8c2a3a":"#f2cf5b";const hi=kind==="red"?"#d98a98":"#fff3c4";
+  return `<svg class="wg" viewBox="0 0 24 32" aria-hidden="true"><path d="M5 3 H19 C19 13 16 16 12 16 C8 16 5 13 5 3Z" fill="#fffaf0" stroke="#241e1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5.4 7.5 H18.6 C18.3 13 15.6 15.2 12 15.2 C8.4 15.2 5.7 13 5.4 7.5Z" fill="${wine}"/><path d="M7.5 9.5 q2 -1.2 4 0" stroke="${hi}" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M12 16 V27 M7.5 28.5 H16.5" stroke="#241e1a" stroke-width="1.6" stroke-linecap="round"/></svg>`;}
+function styleGlasses(style){
+  const red=style.includes("레드"),white=style.includes("화이트");
+  if(!red&&!white) return `<span class="stylechip">${style}</span>`;
+  return `<div class="glasses" role="img" aria-label="${style} 와인">${red?`<span class="gl">${glassSVG("red")}<small>레드</small></span>`:""}${white?`<span class="gl">${glassSVG("white")}<small>화이트</small></span>`:""}</div>`;
+}
+Object.assign(ICONS,{
+ fish:`<ellipse cx="32" cy="40" rx="28" ry="14" fill="${W}" ${SW}/><path d="M14 38 C20 28 36 28 44 38 C36 46 20 46 14 38Z M44 38 L54 31 V45Z" fill="#9aa7ad" ${SW}/><circle cx="20" cy="36" r="1.8" fill="${K}"/><path d="M28 33 q3 5 0 10 M34 33 q3 5 0 10" stroke="#6f7d84" stroke-width="1.6" fill="none"/><path d="M10 46 q4 -2 6 0" stroke="${G}" stroke-width="2" fill="none"/>`,
+ drumstick:`<ellipse cx="32" cy="42" rx="28" ry="14" fill="${W}" ${SW}/><path d="M22 44 C14 40 16 26 28 24 C40 22 46 32 40 40 C36 46 30 46 26 44Z" fill="#c98a3a" ${SW}/><path d="M38 40 L48 48" stroke="${K}" stroke-width="2.5"/><circle cx="50" cy="48" r="3" fill="${W}" ${SW}/><circle cx="47" cy="51" r="3" fill="${W}" ${SW}/><path d="M24 32 q4 -3 8 -2" stroke="#e8b56b" stroke-width="2" fill="none"/>`,
+ cloche:`<path d="M6 46 H58" ${SW}/><path d="M10 46 C10 28 20 20 32 20 C44 20 54 28 54 46Z" fill="#d3d7da" ${SW}/><path d="M18 40 C18 32 24 26 32 25" stroke="#f1f3f4" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="32" cy="16" r="4" fill="#d3d7da" ${SW}/><path d="M4 52 H60" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`,
+ pairing:`<path d="M8 8 H26 C26 22 22 26 17 26 C12 26 8 22 8 8Z" fill="${W}" ${SW}/><path d="M8.4 13 H25.6 C25 21 21.5 25 17 25 C12.5 25 9 21 8.4 13Z" fill="${R}"/><path d="M17 26 V40 M11 42 H23" ${SW}/><circle cx="44" cy="40" r="17" fill="${W}" ${SW}/><circle cx="44" cy="40" r="11" fill="none" stroke="${K}" stroke-width="1.5"/><path d="M38 38 q6 -6 12 0 q-6 6 -12 0z" fill="${O}" stroke="${K}" stroke-width="1.4"/><path d="M60 22 V58 M56 22 V30 C56 33 64 33 64 30 V22" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+ vineq:`<path d="M32 6 V16" stroke="${K}" stroke-width="2.5"/><path d="M32 14 C40 8 52 10 54 20 C46 22 38 20 32 14Z" fill="${G}" ${SW}/>`+[[22,24],[32,24],[42,24],[27,33],[37,33],[22,42],[32,42],[42,42],[27,51],[37,51],[32,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="${R}" stroke="${K}" stroke-width="1.8"/>`).join("")
+});
+const OPT_ICON=[
+ [/피노 누아|가메|레드 와인 \+/, ()=>glassSVG("red")],
+ [/샤르도네|소비뇽|샴페인/, ()=>glassSVG("white")],
+ [/알리고테 화이트 \+ 크렘|카시스/, ()=>icon("kir")],
+ [/알리고테/, ()=>glassSVG("white")],
+ [/치즈|카망베르|브리|파르미지아노|고르곤졸라|체다|에푸아스/, ()=>icon("citeaux")],
+ [/소고기|와규|앵거스|샤롤레 \(/, ()=>icon("steak")],
+ [/뵈프 부르기뇽|코코뱅|닭볶음탕|라자냐/, ()=>icon("cocotte")],
+ [/닭|치킨/, ()=>icon("drumstick")],
+ [/연어|굴|부야베스|피시|회덮밥|포슈즈|민물고기/, ()=>icon("fish")],
+ [/구제르|팽 데피스|크로크|키슈|타코/, ()=>icon("gougere")],
+ [/트러플/, ()=>icon("truffe")],
+ [/하몽|프로슈토|잠봉/, ()=>icon("persille")],
+ [/토끼/, ()=>icon("lapin")],
+ [/에스카르고|푸아그라|외 앙 뫼레트/, ()=>icon("cloche")],
+ [/머스터드/, ()=>icon("mustard")]
+];
+function optIcon(t){if(OPT_MAP[t]&&ICONS[OPT_MAP[t]])return icon(OPT_MAP[t]);for(const [re,f] of OPT_ICON) if(re.test(t)) return f(); return null;}
+const OK_SVG='<svg class="fbi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#357a5b"/><path d="M7 12.5 l3.2 3.2 L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const NO_SVG='<svg class="fbi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#8c2a3a"/><path d="M8 8 l8 8 M16 8 l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+/* distinct icons for every quiz option, sight and restaurant */
+(function(){
+const s='stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const t='stroke="#241e1a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
+const Kc="#241e1a",Gc="#357a5b",Oc="#ecb52a",Rc="#8c2a3a",Wc="#fffaf0",Lc="#eee8da",Bc="#b5823a";
+const plate=(y=44,rx=28,ry=13)=>`<ellipse cx="32" cy="${y}" rx="${rx}" ry="${ry}" fill="${Wc}" ${s}/>`;
+const bunch=(x,y,c)=>[[0,0],[5,0],[10,0],[2.5,4.5],[7.5,4.5],[5,9]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="3" fill="${c}" ${t}/>`).join("");
+const grape=(c,leaf)=>`<path d="M32 4 V12" stroke="${Kc}" stroke-width="2.5"/><path d="M32 11 C40 5 52 7 54 17 C46 19 38 17 32 11Z" fill="${leaf||Gc}" ${s}/>`+[[22,22],[32,22],[42,22],[27,31],[37,31],[22,40],[32,40],[42,40],[27,49],[37,49],[32,57]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="${Kc}" stroke-width="1.8"/>`).join("");
+const cal=y=>`<rect x="8" y="12" width="48" height="44" rx="5" fill="${Wc}" ${s}/><path d="M8 24 H56" stroke="${Kc}" stroke-width="2.5"/><rect x="8" y="12" width="48" height="12" rx="5" fill="${Rc}" ${s}/><path d="M20 6 V16 M44 6 V16" ${s}/><text x="32" y="46" text-anchor="middle" font-family="Noto Sans KR" font-weight="700" font-size="15" fill="${Kc}">${y}</text>`;
+const num=(n,c)=>`<circle cx="32" cy="34" r="24" fill="${c}" ${s}/><circle cx="32" cy="34" r="18" fill="none" stroke="${Wc}" stroke-width="1.5" stroke-dasharray="3 3"/><text x="32" y="44" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700" font-size="30" fill="${Wc}">${n}</text><path d="M32 6 V10" stroke="${Kc}" stroke-width="2.5"/><path d="M32 9 C38 4 46 6 48 12 C42 14 36 12 32 9Z" fill="${Gc}" ${t}/>`;
+const field=(n)=>{let g=`<path d="M4 54 L20 26 H60 L52 54Z" fill="#cfe1a8" ${s}/>`;const cell=n===1?1:n===2?3:6;for(let i=0;i<cell;i++)for(let j=0;j<cell;j++){const x0=4+16*(i/cell)*0+0;}
+  const k=n===1?10:n===2?22:34;g+=`<path d="M${30-k/2} ${48} L${30-k/2+k*0.3} ${48-k*0.6} H${30+k/2+k*0.3} L${30+k/2} 48Z" fill="${Gc}" stroke="${Kc}" stroke-width="1.8"/>`;
+  g+=`<text x="32" y="16" text-anchor="middle" font-family="Noto Sans KR" font-weight="700" font-size="11" fill="${Kc}">${n===1?'1.8ha':n===2?'50ha':'200ha'}</text>`;return g;};
+const castleTower=(x,y,w,h,roof)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${Lc}" ${s}/><path d="M${x-2} ${y+1} L${x+w/2} ${y-12} L${x+w+2} ${y+1}Z" fill="${roof}" ${s}/>`;
+const star=(x,y,r,c)=>{let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;p+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1);}return `<path d="${p}Z" fill="${c}" stroke="${Kc}" stroke-width="1.2" stroke-linejoin="round"/>`;};
+Object.assign(ICONS,{
+ /* clima options */
+ bone:`<path d="M14 18 a6 6 0 1 1 8 -4 L42 34 a6 6 0 1 1 8 6 a6 6 0 1 1 -6 8 L22 28 a6 6 0 1 1 -8 -10z" fill="${Wc}" ${s}/><path d="M6 56 H58" stroke="${Bc}" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="56" r="2" fill="${Bc}"/>`,
+ coral:`<path d="M32 58 V40 M32 44 C24 38 20 30 22 20 M32 42 C40 36 44 28 42 16 M22 28 C16 26 12 20 12 14 M42 26 C48 24 52 18 52 12 M32 40 V22" stroke="#e8735a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M32 58 V40 M32 44 C24 38 20 30 22 20 M32 42 C40 36 44 28 42 16 M22 28 C16 26 12 20 12 14 M42 26 C48 24 52 18 52 12 M32 40 V22" stroke="${Kc}" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-dasharray="1 4"/><path d="M8 58 H56" ${s}/><circle cx="50" cy="44" r="3" fill="#7fc3d6" ${t}/><circle cx="14" cy="40" r="2" fill="#7fc3d6" ${t}/>`,
+ oilbottle:`<path d="M24 58 V28 C24 22 28 20 28 14 V8 h8 V14 C36 20 40 22 40 28 V58Z" fill="#c9b45a" ${s}/><rect x="27" y="4" width="10" height="5" rx="1" fill="${Kc}"/><rect x="26" y="34" width="12" height="14" rx="1.5" fill="${Wc}" ${t}/><circle cx="32" cy="41" r="4" fill="#2b2420"/><circle cx="50" cy="50" r="7" fill="#2b2420" ${t}/><circle cx="48" cy="48" r="1.2" fill="#5b4c40"/>`,
+ camembert:`<ellipse cx="32" cy="26" rx="24" ry="9" fill="#f3ead0" ${s}/><path d="M8 26 V40 C8 45 18 49 32 49 C46 49 56 45 56 40 V26" fill="#e8dcb8" ${s}/><path d="M8 26 C8 31 18 35 32 35 C46 35 56 31 56 26" fill="none" ${t}/><path d="M32 26 L50 20 L52 30Z" fill="#fff3c4" ${t}/><path d="M18 24 q3 -2 6 0 M36 20 q3 -2 6 0" stroke="#d6c79c" stroke-width="1.4" fill="none"/><rect x="18" y="52" width="28" height="6" rx="2" fill="${Bc}" ${t}/>`,
+ sun:`<circle cx="32" cy="32" r="13" fill="${Oc}" ${s}/>`+Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,x1=32+18*Math.cos(a),y1=32+18*Math.sin(a),x2=32+27*Math.cos(a),y2=32+27*Math.sin(a);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${i%2?Oc:Kc}" stroke-width="${i%2?4:2.5}" stroke-linecap="round"/>`}).join("")+`<circle cx="27" cy="30" r="1.6" fill="${Kc}"/><circle cx="37" cy="30" r="1.6" fill="${Kc}"/><path d="M27 36 q5 4 10 0" stroke="${Kc}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+ sword:`<path d="M44 6 L58 6 L58 20 L26 52 L12 38Z" fill="#d3d7da" ${s}/><path d="M50 12 L22 40" stroke="#a9aeb2" stroke-width="1.6"/><path d="M10 34 L30 54" stroke="${Oc}" stroke-width="5" stroke-linecap="round"/><path d="M10 34 L30 54" ${t} fill="none"/><path d="M18 46 L8 56" stroke="${Bc}" stroke-width="5" stroke-linecap="round"/><circle cx="6" cy="58" r="3.5" fill="${Oc}" ${t}/><path d="M50 30 l6 4 l-6 4z M54 26 h6 v22 h-6" fill="#2b4c9b" ${t}/>`,
+ legion:`<path d="M14 40 C14 22 22 14 32 14 C42 14 50 22 50 40 H44 V50 H20 V40Z" fill="#c9a24a" ${s}/><path d="M20 40 H44 M28 40 V50 M36 40 V50" ${t}/><path d="M24 14 C24 6 40 6 40 14" fill="none" stroke="${Rc}" stroke-width="7" stroke-linecap="round"/><path d="M20 8 C26 2 38 2 44 8" fill="none" stroke="${Rc}" stroke-width="5" stroke-linecap="round"/><path d="M8 40 H56" ${s}/>`,
+ shield:`<path d="M32 6 L54 14 V30 C54 44 44 54 32 58 C20 54 10 44 10 30 V14Z" fill="#2b4c9b" ${s}/><path d="M32 6 V58 M10 28 H54" stroke="${Oc}" stroke-width="4"/>`+[[20,18],[44,18],[20,42],[44,42]].map(([x,y])=>`<path d="M${x} ${y-4} l3 4 l-3 4 l-3 -4z" fill="${Oc}"/>`).join(""),
+ field1:field(1),field2:field(2),field3:field(3),
+ num9:num(9,Rc),num3:num(3,Gc),num0:num(0,"#8a7d72"),
+ beard:`<circle cx="32" cy="22" r="13" fill="#f2c9a6" ${s}/><path d="M18 24 C16 44 24 58 32 58 C40 58 48 44 46 24 C42 32 36 30 32 34 C28 30 22 32 18 24Z" fill="${Wc}" ${s}/><path d="M26 40 q2 8 0 12 M32 38 v16 M38 40 q-2 8 0 12" stroke="#cfc7b6" stroke-width="1.5" fill="none"/><path d="M20 12 L24 4 L28 10 L32 2 L36 10 L40 4 L44 12Z" fill="${Oc}" ${t}/><circle cx="27" cy="21" r="1.6" fill="${Kc}"/><circle cx="37" cy="21" r="1.6" fill="${Kc}"/>`,
+ coins:`<path d="M20 22 C10 30 10 54 32 56 C54 54 54 30 44 22Z" fill="#c9a24a" ${s}/><path d="M22 22 L26 12 H38 L42 22Z" fill="#b5823a" ${s}/><path d="M24 14 H40" stroke="${Kc}" stroke-width="3"/><text x="32" y="45" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700" font-size="20" fill="${Kc}">₣</text><ellipse cx="52" cy="54" rx="8" ry="3" fill="${Oc}" ${t}/><ellipse cx="52" cy="50" rx="8" ry="3" fill="${Oc}" ${t}/>`,
+ monk:`<path d="M14 58 C14 40 20 30 32 30 C44 30 50 40 50 58Z" fill="#7a5a3a" ${s}/><path d="M22 34 C18 20 24 8 32 8 C40 8 46 20 42 34 C38 30 26 30 22 34Z" fill="#6a4a2e" ${s}/><circle cx="32" cy="24" r="8" fill="#f2c9a6" ${t}/><path d="M28 24 h2 M34 24 h2" stroke="${Kc}" stroke-width="1.8" stroke-linecap="round"/><path d="M32 40 V56" stroke="${Oc}" stroke-width="2.5"/><path d="M26 46 H38" stroke="${Oc}" stroke-width="2.5"/><path d="M24 58 V48" stroke="#d6c79c" stroke-width="2"/>`,
+ y1443:cal(1443),y1789:cal(1789),y1859:cal(1859),
+ candy:`<path d="M20 24 L8 14 L10 34 Z M44 40 L56 50 L54 30Z" fill="#f2a3b8" ${s}/><ellipse cx="32" cy="32" rx="14" ry="12" fill="#e8577a" ${s} transform="rotate(-30 32 32)"/><path d="M24 26 q8 -4 14 4 M24 34 q8 -4 14 4" stroke="${Wc}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+ flute:`<path d="M24 4 H40 L38 34 C37 38 27 38 26 34Z" fill="${Wc}" ${s}/><path d="M24.6 12 H39.4 L38 33 C37 36 27 36 26 33Z" fill="#f2d76b"/><circle cx="30" cy="20" r="1.4" fill="${Wc}"/><circle cx="34" cy="26" r="1.2" fill="${Wc}"/><circle cx="31" cy="30" r="1" fill="${Wc}"/><path d="M32 37 V54 M24 56 H40" ${s}/><circle cx="46" cy="10" r="2" fill="none" ${t}/><circle cx="50" cy="18" r="1.4" fill="none" ${t}/>`,
+ grape_gamay:grape("#5a3f8c"),grape_pinot:grape("#7a1f3a"),grape_sb:grape("#cde07a","#4f8f3a"),grape_aligote:grape("#e8d27a","#6a9a3a"),
+ quill:`<path d="M50 4 C30 8 18 24 16 46 L22 44 C30 28 40 16 50 4Z" fill="${Wc}" ${s}/><path d="M48 8 L20 42" stroke="#cfc7b6" stroke-width="1.5"/><path d="M16 46 L12 56" stroke="${Kc}" stroke-width="2.5" stroke-linecap="round"/><path d="M30 54 C36 50 44 58 52 52" stroke="${Kc}" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="6" y="54" width="10" height="6" rx="2" fill="${Kc}"/>`,
+ book:`<path d="M6 14 C16 10 26 12 32 18 C38 12 48 10 58 14 V52 C48 48 38 50 32 56 C26 50 16 48 6 52Z" fill="${Wc}" ${s}/><path d="M32 18 V56" stroke="${Kc}" stroke-width="2"/><path d="M12 22 q8 -2 14 2 M12 30 q8 -2 14 2 M38 24 q8 -4 14 -2 M38 32 q8 -4 14 -2" stroke="#cfc7b6" stroke-width="1.6" fill="none"/><path d="M44 10 V24 l3 -3 l3 3 V10" fill="${Rc}" ${t}/>`,
+ coffee:`<path d="M12 26 H46 V44 C46 52 40 56 29 56 C18 56 12 52 12 44Z" fill="${Wc}" ${s}/><path d="M46 30 C56 30 56 44 46 44" fill="none" ${s}/><ellipse cx="29" cy="26" rx="17" ry="4" fill="#6a4128" ${t}/><path d="M22 18 q-3 -5 0 -10 M30 18 q-3 -5 0 -10 M38 18 q-3 -5 0 -10" stroke="${Kc}" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="29" cy="58" rx="22" ry="3" fill="#d3d7da" ${t}/>`,
+ thermo:`<rect x="26" y="6" width="12" height="38" rx="6" fill="${Wc}" ${s}/><circle cx="32" cy="50" r="9" fill="#a9aeb2" ${s}/><rect x="30" y="20" width="4" height="28" fill="#a9aeb2"/><path d="M40 14 h6 M40 22 h4 M40 30 h6 M40 38 h4" ${t}/><text x="12" y="34" font-family="Noto Sans KR" font-weight="700" font-size="9" fill="${Kc}">Hg</text>`,
+ flint:`<path d="M32 4 L46 26 L40 54 L32 60 L24 54 L18 26Z" fill="#a89c84" ${s}/><path d="M32 4 L32 60 M18 26 L46 26 M24 14 L40 40 M40 14 L24 40" stroke="#7d7462" stroke-width="1.2"/><path d="M30 60 V64" stroke="${Bc}" stroke-width="3"/>`,
+ note:`<path d="M22 46 V12 L50 6 V40" fill="none" ${s}/><path d="M22 12 L50 6 V14 L22 20Z" fill="${Kc}"/><ellipse cx="16" cy="46" rx="7" ry="5.5" fill="${Kc}" transform="rotate(-20 16 46)"/><ellipse cx="44" cy="40" rx="7" ry="5.5" fill="${Kc}" transform="rotate(-20 44 40)"/><path d="M6 58 H58" stroke="#2b4c9b" stroke-width="3"/><path d="M24 58 H40" stroke="${Wc}" stroke-width="3"/><path d="M40 58 H58" stroke="${Rc}" stroke-width="3"/>`,
+ /* pairing options */
+ spicebread:`<path d="M8 30 L22 18 H56 L42 30Z" fill="#c07a3a" ${s}/><path d="M8 30 H42 V50 H8Z" fill="#a8622a" ${s}/><path d="M42 30 L56 18 V38 L42 50Z" fill="#8f5222" ${s}/><path d="M12 38 H38 M12 44 H38" stroke="#d99a5a" stroke-width="1.5"/><circle cx="30" cy="24" r="2" fill="${Oc}"/><path d="M46 8 q4 4 0 8 q-4 -4 0 -8z" fill="${Gc}"/>`,
+ redlemon:`<path d="M10 10 H30 C30 26 26 30 20 30 C14 30 10 26 10 10Z" fill="${Wc}" ${s}/><path d="M10.4 15 H29.6 C29 25 25.5 29 20 29 C14.5 29 11 25 10.4 15Z" fill="${Rc}"/><path d="M20 30 V46 M14 48 H26" ${s}/><circle cx="44" cy="40" r="14" fill="#f2e04a" ${s}/><circle cx="44" cy="40" r="9" fill="#fff6a8" stroke="#d6c03a" stroke-width="1.5"/><path d="M44 31 V49 M35 40 H53 M38 34 L50 46 M50 34 L38 46" stroke="#d6c03a" stroke-width="1.2"/>`,
+ mimosa:`<path d="M14 6 H28 L26 34 C25 38 17 38 16 34Z" fill="${Wc}" ${s}/><path d="M14.6 12 H27.4 L26 33 C25 36 17 36 16 33Z" fill="#f5a623"/><path d="M21 37 V52 M15 54 H27" ${s}/><circle cx="46" cy="40" r="13" fill="#f5a623" ${s}/><circle cx="46" cy="40" r="8.5" fill="#ffd28a" stroke="#d98a10" stroke-width="1.4"/><path d="M46 32 V48 M38 40 H54" stroke="#d98a10" stroke-width="1.2"/><circle cx="20" cy="20" r="1.2" fill="${Wc}"/><circle cx="23" cy="26" r="1" fill="${Wc}"/>`,
+ oysterplate:plate(42,28,16)+[[18,40],[32,46],[46,40],[32,34]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="#d9d6cc" ${t}/><ellipse cx="${x}" cy="${y}" rx="4.5" ry="2.6" fill="#f3efe4" stroke="#a9a596" stroke-width="1"/>`).join("")+`<path d="M44 24 l8 -8" stroke="#f2e04a" stroke-width="5" stroke-linecap="round"/>`,
+ salmon:plate(44,28,13)+[0,1,2].map(i=>`<path d="M${14+i*12} ${46-i*2} C${14+i*12} ${36-i*2} ${26+i*12} ${34-i*2} ${28+i*12} ${42-i*2} C${26+i*12} ${48-i*2} ${18+i*12} ${50-i*2} ${14+i*12} ${46-i*2}Z" fill="#f08a6a" ${t}/><path d="M${18+i*12} ${42-i*2} q4 -3 8 0" stroke="#ffd0c0" stroke-width="1.4" fill="none"/>`).join("")+`<path d="M48 30 l4 -6 M52 32 l6 -4" stroke="${Gc}" stroke-width="2" stroke-linecap="round"/>`,
+ brie:`<path d="M6 42 L50 18 L58 34 L14 58Z" fill="#f6efd8" ${s}/><path d="M6 42 L50 18 L54 26 L10 50Z" fill="#fbf7ea" ${t}/><path d="M50 18 L58 34" stroke="${Kc}" stroke-width="2.5"/><path d="M6 42 L14 58" stroke="#e8dcb8" stroke-width="5"/><path d="M6 42 L14 58" ${t}/><circle cx="34" cy="36" r="1.6" fill="#e3d6ac"/><circle cx="24" cy="42" r="1.4" fill="#e3d6ac"/>`,
+ wagyu:`<path d="M8 36 C8 24 24 18 38 20 C52 22 58 32 54 42 C50 52 30 54 18 50 C10 48 8 42 8 36Z" fill="#c9474e" ${s}/>`+[[18,32],[30,28],[42,30],[24,40],[38,42],[48,36],[14,40],[32,36]].map(([x,y])=>`<path d="M${x-4} ${y} q4 -3 8 0 q-4 3 -8 0" fill="#fbe9e6"/>`).join(""),
+ tbone:plate(44,28,14)+`<path d="M12 40 C12 30 26 26 38 28 C50 30 52 42 44 48 C34 54 14 52 12 40Z" fill="#8e3b2e" ${s}/><path d="M30 30 V50 M22 38 H40" stroke="#f3efe4" stroke-width="3" stroke-linecap="round"/><path d="M50 28 l6 -6" stroke="${Gc}" stroke-width="2.5" stroke-linecap="round"/>`,
+ croque:`<path d="M8 30 C8 22 16 18 32 18 C48 18 56 22 56 30 V36 H8Z" fill="#e2ad55" ${s}/><rect x="8" y="36" width="48" height="6" fill="#f2c6c0" ${t}/><rect x="8" y="42" width="48" height="5" fill="#f3d26a" ${t}/><path d="M8 47 H56 V52 C56 54 54 56 52 56 H12 C10 56 8 54 8 52Z" fill="#e2ad55" ${s}/><path d="M16 26 q6 -3 10 0 M32 24 q6 -3 10 0" stroke="#b5823a" stroke-width="2" fill="none"/><circle cx="46" cy="28" r="2.2" fill="#b5823a"/>`,
+ quiche:`<path d="M6 34 L14 50 H50 L58 34Z" fill="#d6a35e" ${s}/><ellipse cx="32" cy="34" rx="26" ry="9" fill="#f3d26a" ${s}/><path d="M10 30 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0" fill="none" stroke="#b5823a" stroke-width="2"/><rect x="22" y="31" width="6" height="4" rx="1" fill="#d98a8a"/><rect x="36" y="33" width="6" height="4" rx="1" fill="#d98a8a"/><circle cx="30" cy="37" r="1.4" fill="${Gc}"/>`,
+ lasagna:`<rect x="8" y="22" width="48" height="32" rx="4" fill="#d6a35e" ${s}/><path d="M10 30 H54 M10 38 H54 M10 46 H54" stroke="#c9474e" stroke-width="3.5"/><path d="M10 34 H54 M10 42 H54" stroke="#fff3c4" stroke-width="2"/><path d="M8 22 C14 16 20 24 26 18 C32 24 38 16 44 22 C50 16 54 22 56 22" fill="#f3d26a" stroke="${Kc}" stroke-width="2"/><path d="M46 12 l4 -6 M40 14 l2 -6" stroke="${Gc}" stroke-width="2.5" stroke-linecap="round"/>`,
+ taco:`<path d="M6 46 C6 24 24 14 32 14 C40 14 58 24 58 46Z" fill="#f2c64a" ${s}/><path d="M12 42 C14 30 24 24 32 24 C40 24 50 30 52 42" fill="none" stroke="#5f8f46" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="36" r="3" fill="#c9474e"/><circle cx="36" cy="32" r="3" fill="#c9474e"/><circle cx="44" cy="38" r="2.6" fill="#8e3b2e"/><circle cx="28" cy="40" r="2.6" fill="#8e3b2e"/><path d="M6 46 H58" ${s}/>`,
+ foiegras:plate(46,28,12)+`<path d="M16 42 C14 32 24 26 34 28 C44 30 48 38 44 44 C38 50 22 50 16 42Z" fill="#f0c9a0" ${s}/><path d="M22 38 q6 -4 12 -2" stroke="#fff0dc" stroke-width="2" fill="none"/><rect x="44" y="30" width="12" height="8" rx="1.5" fill="#d99a5a" ${t}/><path d="M48 24 q4 -4 6 0" fill="#7d1f2c"/><circle cx="50" cy="22" r="2.5" fill="${Rc}"/>`,
+ bouill:`<path d="M6 28 H58 C58 46 46 56 32 56 C18 56 6 46 6 28Z" fill="${Wc}" ${s}/><ellipse cx="32" cy="28" rx="26" ry="7" fill="#e8733a" ${s}/><path d="M16 28 C20 24 26 24 28 28 C26 31 20 31 16 28Z" fill="#9aa7ad" ${t}/><path d="M34 26 l6 -3 l6 3 l-6 3z" fill="#2b2a3a" ${t}/><circle cx="48" cy="29" r="2.4" fill="#f2d76b"/><path d="M26 20 q-3 -5 0 -10 M38 20 q-3 -5 0 -10" stroke="${Kc}" stroke-width="2" fill="none"/>`,
+ jamon:`<path d="M10 54 C6 40 14 18 34 12 C46 10 54 18 50 28 C46 38 34 46 24 56 C18 60 12 58 10 54Z" fill="#b5423e" ${s}/><path d="M34 12 C46 10 54 18 50 28 C42 26 36 20 34 12Z" fill="#f3e0d2" ${t}/><path d="M50 24 L58 8" stroke="${Kc}" stroke-width="4" stroke-linecap="round"/><path d="M20 40 q8 -8 18 -10" stroke="#e8908a" stroke-width="2" fill="none"/><rect x="54" y="4" width="8" height="6" rx="2" fill="${Bc}" ${t}/>`,
+ prosciutto:plate(44,28,13)+[0,1,2].map(i=>`<path d="M${12+i*13} ${44} C${10+i*13} ${32} ${24+i*13} ${30} ${26+i*13} ${40} C${28+i*13} ${50} ${14+i*13} ${52} ${12+i*13} 44Z" fill="#e87a7a" ${t}/><path d="M${14+i*13} ${40} q5 -6 10 0" stroke="#fff0f0" stroke-width="2" fill="none"/>`).join(""),
+ parm:`<path d="M8 44 L40 12 L56 30 L24 58Z" fill="#f0d46a" ${s}/><path d="M40 12 L56 30" stroke="#c9a24a" stroke-width="6"/><path d="M40 12 L56 30" ${t}/>`+[[30,34],[24,42],[38,28],[34,44],[42,36]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#d6b44a"/>`).join("")+`<text x="34" y="54" font-family="Noto Sans KR" font-weight="700" font-size="7" fill="${Kc}" transform="rotate(-45 34 54)">PARMA</text>`,
+ bluecheese:`<path d="M6 40 L36 14 L58 30 L28 56Z" fill="#f1ecdc" ${s}/><path d="M36 14 L58 30" stroke="#d8d0b8" stroke-width="5"/><path d="M36 14 L58 30" ${t}/>`+[[26,34,4],[36,30,3],[30,44,3.5],[42,38,2.6],[20,42,2.2]].map(([x,y,r])=>`<path d="M${x-r} ${y} q${r} -${r} ${r*2} 0 q-${r} ${r} -${r*2} 0" fill="#4a6a8c"/>`).join(""),
+ spicy:`<path d="M6 30 H58 C58 46 46 56 32 56 C18 56 6 46 6 30Z" fill="#3a2a22" ${s}/><ellipse cx="32" cy="30" rx="26" ry="7" fill="#d6332a" ${s}/><circle cx="22" cy="30" r="3.4" fill="#f2d76b"/><circle cx="40" cy="29" r="3.4" fill="#f0c9a0"/><path d="M44 10 C52 10 56 18 54 24 C52 20 48 18 44 18Z" fill="#d6332a" ${t}/><path d="M44 10 q-2 -4 2 -6" stroke="${Gc}" stroke-width="2.5" fill="none"/>`,
+ nuggets:`<path d="M14 26 H50 L46 58 H18Z" fill="#c9474e" ${s}/><path d="M22 26 V58 M32 26 V58 M42 26 V58" stroke="${Wc}" stroke-width="3"/>`+[[22,22],[34,18],[44,24],[28,14]].map(([x,y])=>`<path d="M${x-8} ${y} C${x-8} ${y-6} ${x+8} ${y-7} ${x+8} ${y} C${x+8} ${y+5} ${x-8} ${y+5} ${x-8} ${y}Z" fill="#e2ad55" ${t}/>`).join(""),
+ cheddar:`<path d="M8 26 L30 14 L56 22 L34 34Z" fill="#f5b04a" ${s}/><path d="M8 26 V48 L34 58 V34Z" fill="#e8952a" ${s}/><path d="M34 34 V58 L56 46 V22Z" fill="#d6841e" ${s}/><circle cx="18" cy="38" r="2.4" fill="#c87418"/><circle cx="46" cy="38" r="2" fill="#b56a14"/><circle cx="26" cy="46" r="1.8" fill="#c87418"/>`,
+ fishchips:`<path d="M10 22 H38 L34 56 H14Z" fill="${Wc}" ${s}/><path d="M10 22 H38 L37 30 H11Z" fill="#2b4c9b"/>`+[[16,20],[22,16],[28,20],[34,16],[19,24]].map(([x,y])=>`<rect x="${x}" y="${y-8}" width="4" height="12" rx="1" fill="#f3d26a" ${t}/>`).join("")+`<path d="M34 44 C38 34 54 34 58 42 C54 50 38 52 34 44Z" fill="#e2ad55" ${s}/><path d="M58 42 l4 -4 v8z" fill="#e2ad55" ${t}/>`,
+ bibim:`<path d="M6 28 H58 C58 46 46 56 32 56 C18 56 6 46 6 28Z" fill="#3a3a48" ${s}/><ellipse cx="32" cy="28" rx="26" ry="8" fill="${Wc}" ${s}/><path d="M14 28 C18 22 26 22 28 28 C24 32 18 32 14 28Z" fill="#f08a6a" ${t}/><path d="M30 26 C34 20 42 20 44 26 C40 30 34 30 30 26Z" fill="#e8705a" ${t}/><circle cx="48" cy="28" r="3.5" fill="#5f8f46"/><circle cx="24" cy="31" r="2" fill="#f2d76b"/><path d="M50 14 L42 26 M56 16 L46 27" stroke="${Bc}" stroke-width="2.5" stroke-linecap="round"/>`,
+ /* event options */
+ church:`<rect x="14" y="30" width="36" height="28" fill="${Lc}" ${s}/><path d="M10 31 L32 16 L54 31Z" fill="${Rc}" ${s}/><rect x="27" y="6" width="10" height="14" fill="${Lc}" ${s}/><path d="M25 7 L32 0 L39 7Z" fill="#4b4a52" ${t}/><path d="M28 58 V46 a4 4 0 0 1 8 0 V58" fill="#5a3a22" ${t}/><circle cx="32" cy="38" r="4" fill="${Oc}" ${t}/>`,
+ house:`<rect x="12" y="30" width="40" height="28" fill="${Wc}" ${s}/><path d="M6 32 L32 10 L58 32Z" fill="${Bc}" ${s}/><rect x="42" y="12" width="7" height="12" fill="${Lc}" ${t}/><rect x="18" y="36" width="10" height="9" fill="#a8d0e6" ${t}/><path d="M36 58 V42 H46 V58" fill="${Rc}" ${t}/><path d="M6 58 H58" ${s}/><path d="M20 22 q4 -4 8 0" stroke="${Gc}" stroke-width="2" fill="none"/>`,
+ spade:`<path d="M40 8 L52 20 L30 42 L22 34Z" fill="${Bc}" ${s}/><path d="M22 34 L30 42 L18 54 C14 58 8 52 10 48Z" fill="#a9aeb2" ${s}/><path d="M44 6 L54 16" stroke="${Kc}" stroke-width="4" stroke-linecap="round"/><path d="M36 58 V48 M36 50 C42 44 50 46 52 52 C46 54 40 54 36 50Z" fill="${Gc}" ${t}/>`,
+ gradcap:`<path d="M2 26 L32 14 L62 26 L32 38Z" fill="${Kc}" ${s}/><path d="M14 31 V44 C14 50 50 50 50 44 V31 L32 38Z" fill="#3a332c" ${s}/><path d="M54 28 V44" stroke="${Oc}" stroke-width="2.5"/><circle cx="54" cy="46" r="3" fill="${Oc}" ${t}/><path d="M20 56 q12 -6 24 0" stroke="${Rc}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ wineglass:`<path d="M18 6 H46 C46 28 40 34 32 34 C24 34 18 28 18 6Z" fill="${Wc}" ${s}/><path d="M18.6 14 H45.4 C45 26 40 33 32 33 C24 33 19 26 18.6 14Z" fill="${Rc}"/><path d="M22 18 q4 -2 8 0" stroke="#d98a98" stroke-width="2" fill="none"/><path d="M32 34 V54 M20 57 H44" ${s}/>`,
+ cork:`<rect x="20" y="14" width="24" height="30" rx="4" fill="#c99552" ${s}/>`+[[26,22],[36,26],[28,34],[38,38],[24,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.5" fill="#a8742f"/>`).join("")+`<ellipse cx="32" cy="14" rx="12" ry="3.5" fill="#d6a86a" ${t}/><path d="M16 48 L22 60 L32 54 L42 60 L48 48" fill="${Rc}" ${s}/><circle cx="32" cy="50" r="7" fill="${Oc}" ${s}/>`,
+ /* sights */
+ press:`<rect x="10" y="40" width="44" height="12" rx="3" fill="${Bc}" ${s}/><path d="M14 40 V20 M50 40 V20 M10 20 H54" stroke="#5a3a22" stroke-width="5"/><path d="M32 20 V36" stroke="${Kc}" stroke-width="4"/><path d="M22 30 H42" stroke="#5a3a22" stroke-width="4" stroke-linecap="round"/><path d="M14 52 V58 M50 52 V58" ${s}/><path d="M24 46 q8 4 16 0" stroke="${Rc}" stroke-width="2.5" fill="none"/>`,
+ abbey:`<rect x="6" y="30" width="44" height="26" fill="${Lc}" ${s}/><path d="M4 31 L28 16 L52 31Z" fill="#4b4a52" ${s}/><rect x="44" y="18" width="14" height="38" fill="${Lc}" ${s}/><path d="M42 19 L51 6 L60 19Z" fill="#4b4a52" ${s}/>`+[12,22,32].map(x=>`<path d="M${x} 50 V40 a3 3 0 0 1 6 0 V50" fill="#7fa3c6" ${t}/>`).join("")+`<circle cx="51" cy="30" r="3" fill="${Oc}" ${t}/>`,
+ palace:`<rect x="6" y="28" width="52" height="28" fill="${Lc}" ${s}/><rect x="26" y="6" width="12" height="50" fill="${Lc}" ${s}/><path d="M24 8 H40 M24 8 v-4 h4 v4 M32 8 v-4 h4 v4" ${t} fill="none"/>`+[10,18,44,52].map(x=>`<rect x="${x-2}" y="36" width="5" height="8" fill="#7fa3c6" ${t}/>`).join("")+`<rect x="29" y="14" width="6" height="8" fill="#7fa3c6" ${t}/><path d="M28 56 V46 a4 4 0 0 1 8 0 V56" fill="${Rc}" ${t}/><path d="M4 28 H60" ${s}/>`,
+ cite:`<path d="M14 30 C6 30 6 18 14 18 C14 8 30 6 32 14 C34 6 50 8 50 18 C58 18 58 30 50 30Z" fill="${Wc}" ${s}/><rect x="16" y="30" width="32" height="10" fill="${Wc}" ${s}/><path d="M22 30 V40 M32 30 V40 M42 30 V40" stroke="#cfc7b6" stroke-width="1.4"/><path d="M20 46 H44 C44 56 40 58 32 58 C24 58 20 56 20 46Z" fill="${Rc}" ${s}/>`,
+ owl:`<ellipse cx="32" cy="38" rx="18" ry="22" fill="#a0784a" ${s}/><path d="M16 22 l2 -14 l10 8 M48 22 l-2 -14 l-10 8" fill="#a0784a" ${s}/><circle cx="25" cy="30" r="7" fill="${Wc}" ${s}/><circle cx="39" cy="30" r="7" fill="${Wc}" ${s}/><circle cx="25" cy="30" r="3" fill="${Kc}"/><circle cx="39" cy="30" r="3" fill="${Kc}"/><path d="M30 36 l2 5 l2 -5z" fill="${Oc}" ${t}/><path d="M24 46 q8 4 16 0 M26 52 q6 3 12 0" stroke="#6e4d2b" stroke-width="1.6" fill="none"/><path d="M18 58 H46" ${s}/>`,
+ keep:`<rect x="16" y="16" width="32" height="42" fill="#d8cfb8" ${s}/><path d="M14 16 H50 V10 H44 V16 M38 10 V16 M32 10 V16 M26 10 V16 M20 10 V16 M14 10 V16" ${s} fill="none"/><path d="M14 10 H50" ${s}/><rect x="28" y="24" width="8" height="10" fill="${Kc}"/><path d="M26 58 V46 a6 6 0 0 1 12 0 V58" fill="#5a3a22" ${t}/><path d="M16 40 H48" stroke="#a49a83" stroke-width="1.4"/><path d="M4 58 H60" stroke="${Gc}" stroke-width="3" stroke-linecap="round"/>`,
+ climats:`<path d="M4 50 L14 14 H58 L50 50Z" fill="#cfe1a8" ${s}/><path d="M11 26 H55 M8 38 H52 M24 14 L20 50 M36 14 L34 50 M46 14 L44 50" stroke="${Kc}" stroke-width="1.5"/><path d="M14 14 L24 14 L22 26 L11 26Z" fill="${Gc}"/><path d="M36 26 H45 L44 38 H35Z" fill="${Rc}"/><path d="M22 38 L34 38 L34 50 L20 50Z" fill="${Oc}"/><circle cx="40" cy="56" r="1" fill="none"/><path d="M28 58 H36" stroke="${Kc}" stroke-width="2"/>`,
+ manor:`<rect x="6" y="28" width="52" height="28" fill="${Wc}" ${s}/><path d="M2 29 L12 14 H52 L62 29Z" fill="#4b4a52" ${s}/>`+[12,22,38,48].map(x=>`<rect x="${x}" y="34" width="5" height="8" fill="#7fa3c6" ${t}/>`).join("")+`<path d="M28 56 V44 H36 V56" fill="${Rc}" ${t}/><path d="M22 20 h4 v6 h-4z M38 20 h4 v6 h-4z" fill="${Wc}" ${t}/><path d="M2 56 H62" stroke="${Gc}" stroke-width="3" stroke-dasharray="5 2.5"/>`,
+ barrels:[[8,36],[34,36],[21,14]].map(([x,y])=>`<ellipse cx="${x+11}" cy="${y+11}" rx="11" ry="11" fill="${Bc}" ${s}/><ellipse cx="${x+11}" cy="${y+11}" rx="6" ry="6" fill="#d6a35e" ${t}/><circle cx="${x+11}" cy="${y+11}" r="1.6" fill="${Kc}"/><path d="M${x+2} ${y+4} A11 11 0 0 0 ${x+2} ${y+18}" stroke="${Kc}" stroke-width="1.4" fill="none"/>`).join("")+`<path d="M2 60 H62" ${s}/>`,
+ castle:castleTower(6,22,12,34,"#4b4a52")+castleTower(46,22,12,34,"#4b4a52")+`<rect x="18" y="30" width="28" height="26" fill="${Lc}" ${s}/><path d="M18 30 V26 h4 v4 M26 30 V26 h4 v4 M34 30 V26 h4 v4 M42 30 V26 h4 v4" ${t} fill="none"/><path d="M26 56 V44 a6 6 0 0 1 12 0 V56" fill="#5a3a22" ${t}/><rect x="10" y="32" width="4" height="6" fill="${Kc}"/><rect x="50" y="32" width="4" height="6" fill="${Kc}"/>`,
+ cluny:`<rect x="4" y="34" width="38" height="22" fill="#d8cfb8" ${s}/><rect x="40" y="14" width="16" height="42" fill="#d8cfb8" ${s}/><path d="M38 15 L48 2 L58 15Z" fill="${Rc}" ${s}/><path d="M2 35 L23 24 L44 35Z" fill="${Rc}" ${s}/>`+[[44,22],[50,22],[44,32],[50,32]].map(([x,y])=>`<path d="M${x} ${y+6} V${y+2} a2 2 0 0 1 4 0 V${y+6}" fill="${Kc}"/>`).join("")+[10,20,30].map(x=>`<path d="M${x} 52 V44 a3 3 0 0 1 6 0 V52" fill="${Kc}"/>`).join(""),
+ /* restaurants */
+ chef1:`<path d="M18 36 C8 36 8 20 18 20 C18 10 32 6 36 14 C42 6 56 10 54 22 C60 26 56 36 48 36Z" fill="${Wc}" ${s}/><rect x="18" y="36" width="30" height="12" fill="${Wc}" ${s}/><path d="M26 36 V48 M33 36 V48 M40 36 V48" stroke="#cfc7b6" stroke-width="1.4"/>`+star(33,56,6.5,Rc),
+ chef2:`<path d="M18 36 C8 36 8 20 18 20 C18 10 32 6 36 14 C42 6 56 10 54 22 C60 26 56 36 48 36Z" fill="${Wc}" ${s}/><rect x="18" y="36" width="30" height="12" fill="${Wc}" ${s}/><path d="M26 36 V48 M33 36 V48 M40 36 V48" stroke="#cfc7b6" stroke-width="1.4"/>`+star(25,56,6,Rc)+star(41,56,6,Rc),
+ chef3:`<path d="M18 36 C8 36 8 20 18 20 C18 10 32 6 36 14 C42 6 56 10 54 22 C60 26 56 36 48 36Z" fill="${Wc}" ${s}/><rect x="18" y="36" width="30" height="12" fill="${Wc}" ${s}/><path d="M26 36 V48 M33 36 V48 M40 36 V48" stroke="#cfc7b6" stroke-width="1.4"/>`+star(19,56,5.5,Rc)+star(33,56,5.5,Rc)+star(47,56,5.5,Rc)
+});
+})();
+const OPT_MAP={
+"작은 굴 껍데기":"oyster","공룡 뼈":"bone","산호초":"coral",
+"트러플 오일":"oilbottle","머스터드":"mustard","카망베르 치즈":"camembert",
+"루이 14세":"sun","나폴레옹":"bicorne","잔 다르크":"sword",
+"뮈지니 (Musigny)":"flower","몽라셰 (Montrachet)":"gate","코르통 (Corton)":"corton",
+"시토회 수도사":"monk","로마 군단":"legion","부르고뉴 공작의 기사들":"shield",
+"약 1.8헥타르":"field1","약 50헥타르":"field2","약 200헥타르":"field3",
+"9곳":"num9","3곳":"num3","한 곳도 없다":"num0",
+"흰 수염에 레드 와인이 묻지 않도록":"beard","세금을 줄이려고":"coins","수도사들의 부탁으로":"monk",
+"1443년":"y1443","1789년":"y1789","1859년":"y1859",
+"단단하고 힘 있는 구조":"bottle","가볍고 달콤한 맛":"candy","거품이 있는 스파클링":"flute",
+"가메":"grape_gamay","피노 누아":"grape_pinot","샤르도네":"chardonnay",
+"소비뇽 블랑":"grape_sb","알리고테":"grape_aligote",
+"알렉상드르 뒤마":"quill","빅토르 위고":"book","오노레 드 발자크":"coffee",
+"로마 신 메르쿠리우스":"helmet","수은 광산":"thermo","중세 기사의 이름":"shield",
+"구석기 시대 '솔뤼트레기' 문화":"flint","프랑스 국가 이름":"note","샴페인 품종":"flute",
+"구제르 (치즈를 넣은 작은 슈 빵)":"gougere","뵈프 부르기뇽":"bourguignon","팽 데피스 (향신료 꿀빵)":"spicebread",
+"레드 와인 + 레몬":"redlemon","알리고테 화이트 + 크렘 드 카시스":"kir","샴페인 + 오렌지 주스":"mimosa",
+"코코뱅 (레드 와인에 졸인 닭)":"cocotte","에스카르고":"escargot","구제르":"gougere",
+"부르고뉴 트러플 오믈렛":"truffe","굴 플래터":"oysterplate","훈제 연어":"salmon",
+"카망베르":"camembert","시토 (Cîteaux) 수도원 치즈":"citeaux","브리":"brie",
+"샤롤레 (Charolais) 소고기":"steak","와규":"wagyu","앵거스":"tbone",
+"외 앙 뫼레트 (레드 와인 소스 수란)":"meurette","크로크 무슈":"croque","키슈 로렌":"quiche",
+"디종 머스터드 소스 토끼 요리":"lapin","라자냐":"lasagna","타코":"taco",
+"에스카르고 드 부르고뉴":"escargot","푸아그라":"foiegras","부야베스":"bouill",
+"잠봉 페르실레 (파슬리 햄 젤리)":"persille","하몽":"jamon","프로슈토":"prosciutto",
+"에푸아스 (마르로 껍질을 닦은 치즈)":"epoisses","파르미지아노":"parm","고르곤졸라":"bluecheese",
+"브레스 닭 크림 요리":"bresse","매운 닭볶음탕":"spicy","치킨 너겟":"nuggets",
+"샤롤레 염소 치즈":"chevre","체다":"cheddar",
+"포슈즈 (민물고기 화이트 와인 스튜)":"pochouse","피시 앤 칩스":"fishchips","회덮밥":"bibim",
+"마을 성당 제단":"church","마을의 한 가정집":"house","타스트뱅 기사단 본부":"clos",
+"젊은 음악가":"violin","포도밭 복원 사업":"spade","와인 학교 장학생":"gradcap",
+"타스트뱅 (tastevin)":"tastevin","소믈리에 잔":"wineglass","코르크 메달":"cork"
+};
+const SIGHT_ICON={"L'Obédiencerie":"press","Abbaye de Pontigny":"abbey","Palais des Ducs et des États de Bourgogne":"palace","Cité Internationale de la Gastronomie et du Vin":"cite","La Chouette de Notre-Dame":"owl","Château de Gevrey-Chambertin":"keep","Église Saint-Barthélemy":"church","Château du Clos de Vougeot":"clos","Croix de la Romanée-Conti":"cross","Abbaye de Cîteaux":"monk","Montagne de Corton":"corton","Hôtel-Dieu - Hospices de Beaune":"roof","Cité des Climats et vins de Bourgogne":"climats","Château de Pommard":"manor","Église Notre-Dame de Volnay":"village","Château de Meursault":"barrels","Le Montrachet":"gate","Château de Germolles":"castle","Roche de Solutré":"solutre","Abbaye de Cluny":"cluny"};
+
+function villageHero(k){
+  const v=V[k],[tag,style]=TAG[k];
+  return `<div class="vhero">${icon(v.icon)}<div class="vh">
+   <div class="kicker">${v.fr}</div>
+   <button class="vname" id="vname" aria-expanded="false" aria-controls="vstory"><span id="shTitle">${v.ko}</span><span class="chev" aria-hidden="true">▾</span></button>
+   <p class="tag">${tag}</p>${styleGlasses(style)}</div></div>
+   <div class="story vstory" id="vstory" hidden>${v.story}</div>`;
+}
+function wireHero(){const b=document.getElementById("vname");if(!b)return;b.onclick=()=>{const s=document.getElementById("vstory");const o=s.hidden;s.hidden=!o;b.setAttribute("aria-expanded",o);b.classList.toggle("open",o);};}
+
+const EVENTS={
+ 0:{icon:"stvincent",id:"stv",title:"생 뱅상 투르낭트 · 볼네",fr:"Saint-Vincent Tournante",
+    desc:"포도 재배자의 수호성인 생 뱅상을 기리는 축제. 매년 1월 마지막 주말, 마을을 바꿔 가며 열립니다."},
+ 2:{icon:"glasses",id:"gj",title:"그랑 주르 드 부르고뉴",fr:"Grands Jours de Bourgogne",
+    desc:"세계의 바이어와 소믈리에가 모이는 부르고뉴 와인 박람회. 마을마다 시음회가 열려요."},
+ 5:{icon:"violin",id:"mv",title:"뮈지크 에 뱅 · 클로 드 부조",fr:"Musique & Vin au Clos Vougeot",
+    desc:"6월 말, 오텔 디유 안뜰과 클로 드 부조 성에서 열리는 음악회와 시음회."},
+ 8:{icon:"hotte",id:"harv",title:"방당주 · 수확 일손 돕기",fr:"Les Vendanges",
+    desc:"1년에 한 번뿐인 수확철. 도멘에서 포도 따는 일을 돕고 수확 후 식사에 함께해요."},
+ 10:{icon:"tastevin",id:"tg",title:"레 트루아 글로리외즈",fr:"Les Trois Glorieuses",
+    desc:"11월 셋째 주말, 사흘 동안 이어지는 부르고뉴 최고의 와인 축제. 만찬, 자선 경매, 폴레가 이어집니다."}
+};
+
+const ROUTE_PATH_OLD="M236 120 C 226 160, 214 180, 212 196 S 200 236, 196 252 S 186 290, 184 302 S 164 350, 150 372 S 132 405, 126 420 S 110 452, 104 462";
+
+let S;
+function fresh(){return {dishes:[],meals:0,month:0,budget:1500,know:0,stamps:[],visited:{},log:[],done:false,eventsDone:{}};}
+function load(d){S=Object.assign(fresh(),d&&d.month!==undefined?d:{});}
+
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem("bgpass_m",JSON.stringify(S));}catch(e){}}
+
+function stampSVG(label,sub,ink,rot,ic){
+  const id="p"+Math.random().toString(36).slice(2,8);
+  const r=parseInt(ink.slice(1,3),16)/255,g=parseInt(ink.slice(3,5),16)/255,b=parseInt(ink.slice(5,7),16)/255;
+  const art=ic&&ICONS[ic]?`<svg x="42" y="18" width="36" height="36" viewBox="0 0 64 64" filter="url(#f${id})">${ICONS[ic]}</svg>`:"";
+  return `<svg viewBox="0 0 120 120" style="transform:rotate(${rot}deg)" aria-label="${label} 스탬프">
+   <defs><path id="${id}" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0"/>
+   <filter id="f${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} -0.3 -0.59 -0.11 1 0"/></filter></defs>
+   <circle cx="60" cy="60" r="55" fill="none" stroke="${ink}" stroke-width="3.5"/>
+   <circle cx="60" cy="60" r="47" fill="none" stroke="${ink}" stroke-width="1.2"/>
+   <text font-family="Noto Sans KR" font-size="9" font-weight="700" fill="${ink}" letter-spacing="2"><textPath href="#${id}" startOffset="0">BOURGOGNE · CÔTE D'OR · CLIMATS ·</textPath></text>
+   ${art}
+   <text x="60" y="${art?70:58}" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="600" font-size="${label.length>16?9.2:label.length>12?11.5:14}" fill="${ink}">${label}</text>
+   <text x="60" y="${art?84:76}" text-anchor="middle" font-family="Noto Sans KR" font-size="9.5" font-weight="700" fill="${ink}">${sub}</text>
+  </svg>`;
+}
+function drawMap(){
+  const m=$("map");
+  const cd=["dijon","gevrey","chambolle","vougeot","vosne","nuits","aloxe","beaune","pommard","volnay","meursault","puligny"].map(k=>V[k]);
+  const RP="M"+cd.map(v=>v.x+" "+v.y).join(" L");
+  let s=`<path d="M${V.chablis.x} ${V.chablis.y} C 120 66, 200 84, ${V.dijon.x} ${V.dijon.y}" fill="none" stroke="#a59d8c" stroke-width="2" stroke-dasharray="4 6"/>
+   <text x="112" y="74" font-size="10" fill="#8a8273" font-family="Noto Sans KR">북쪽으로 약 130km</text>
+   <path d="M${V.puligny.x} ${V.puligny.y} C 100 640, 118 660, ${V.mercurey.x} ${V.mercurey.y} S 150 720, ${V.pouilly.x} ${V.pouilly.y}" fill="none" stroke="#a59d8c" stroke-width="2" stroke-dasharray="4 6"/>
+   <path d="${RP}" fill="none" stroke="#241e1a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".12"/>
+   <path d="${RP}" fill="none" stroke="#8c2a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M24 112 V336" stroke="#357a5b" stroke-width="2"/><text x="17" y="224" text-anchor="middle" font-size="10.5" fill="#357a5b" font-family="Noto Sans KR" font-weight="700" letter-spacing="1" transform="rotate(-90 17 224)">CÔTE DE NUITS</text>
+   <path d="M24 394 V608" stroke="#c99418" stroke-width="2"/><text x="17" y="501" text-anchor="middle" font-size="10.5" fill="#c99418" font-family="Noto Sans KR" font-weight="700" letter-spacing="1" transform="rotate(-90 17 501)">CÔTE DE BEAUNE</text>
+   <text x="18" y="660" font-size="10.5" fill="#357a5b" font-family="Noto Sans KR" font-weight="700">CÔTE CHALONNAISE</text>
+   <text x="18" y="738" font-size="10.5" fill="#c99418" font-family="Noto Sans KR" font-weight="700">MÂCONNAIS</text>`;
+  ORDER.forEach(k=>{
+    const v=V[k];const left=v.side==="L";
+    const tx=left? v.x-14 : v.x+14, anchor=left?"end":"start";
+    s+=`<g class="vg ${S.visited[k]?'visited':''}" data-k="${k}" tabindex="0" role="button" aria-label="${v.ko}${S.visited[k]?' (방문함)':''}">
+      <circle class="hit" cx="${v.x}" cy="${v.y}" r="24"/>
+      <circle class="pin" cx="${v.x}" cy="${v.y}" r="7"/>
+      <svg class="mi" x="${left? v.x+12 : v.x-40}" y="${v.y-14}" width="28" height="28" viewBox="0 0 64 64">${ICONS[v.icon]}</svg>
+      <text x="${tx}" y="${v.y+1}" text-anchor="${anchor}">${v.fr}</text>
+      <text class="ko" x="${tx}" y="${v.y+16}" text-anchor="${anchor}">${v.ko}${S.visited[k]?' ✓':''}</text>
+    </g>`;
+  });
+  m.innerHTML=s;
+  m.querySelectorAll(".vg").forEach(g=>{
+    const go=()=>{ if(S.done) return; openVillage(g.dataset.k); };
+    g.addEventListener("click",go);
+    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+  });
+}
+
+function render(){
+  $("rStamps").textContent=S.stamps.length;
+  $("rKnow").textContent=S.know;
+  $("rMeals").textContent=S.meals||0;
+  $("rBudget").textContent="€"+S.budget.toLocaleString();
+  let c="";
+  MONTHS.forEach((n,i)=>{
+    const cls=S.done||i<S.month?"done":(i===S.month?"now":"");
+    c+=`<div class="m ${cls}" title="${EVENTS[i]?EVENTS[i].fr:''}">${i+1}${EVENTS[i]?'<span class="dot"></span>':''}</div>`;
+  });
+  $("cal").innerHTML=c;
+  const ev=EVENTS[S.month];
+  if(S.done){
+    $("season").innerHTML=`<em>Fin du voyage</em> · 1년 여행을 마쳤어요. 여권을 확인해 보세요.`;
+    $("eventBanner").classList.remove("on");
+    $("hint").textContent="여행이 끝났어요. '내 여권'에서 결과를 확인하세요.";
+  }else{
+    const se=SEASON[S.month];
+    $("season").innerHTML=`<em>${MONTHS[S.month]}</em> · ${se[0]} — ${se[1]}`;
+    if(ev){$("evIcon").innerHTML=icon(ev.icon);$("evTitle").textContent=ev.title;$("evDesc").textContent=ev.desc;$("eventBanner").classList.add("on");}
+    else $("eventBanner").classList.remove("on");
+    $("hint").textContent=`마을을 눌러 이번 달 여행지를 고르세요 · 남은 여행 ${12-S.month}번`;
+  }
+  drawMap();
+  // passport
+  let st="";
+  const total=Math.max(15,S.stamps.length);
+  for(let i=0;i<total;i++){
+    const p=S.stamps[i];
+    st+= p? `<div class="slot" style="border:none">${stampSVG(p.label,p.sub,p.ink,p.rot,p.ic)}</div>` : `<div class="slot">빈 칸</div>`;
+  }
+  $("stamps").innerHTML=st;
+  const ate=S.dishes||[];
+  $("table").innerHTML=`<h4>내 식탁 · LA TABLE BOURGUIGNONNE</h4><div class="plates">${Object.keys(DISH_NAME).map(d=>`<div class="plate ${ate.includes(d)?'':'empty'}">${icon(d)}<div>${ate.includes(d)?DISH_NAME[d]:'?'}</div></div>`).join("")}</div>`;
+  $("log").innerHTML=S.log.length? S.log.map(l=>`<li><span>${l.m}</span>${l.t}</li>`).join("") : `<li><span>—</span>아직 여행 기록이 없어요. 1월 볼네의 생 뱅상 축제부터 시작해 보세요.</li>`;
+  if(S.done) $("log").insertAdjacentHTML("afterbegin",`<li style="display:block;padding:12px 0"><b style="font-family:var(--ko-serif);font-size:18px;color:var(--pinot)">${rank()}</b><br>스탬프 ${S.stamps.length}개 · 페어링 성공 ${S.meals||0}번 · 클리마 지식 ${S.know}점 · 남은 예산 €${S.budget.toLocaleString()}</li>`);
+  save();
+}
+function rank(){
+  const sc=S.stamps.length*2+S.know;
+  if(sc>=36) return "타스트뱅 기사단 명예 후보";
+  if(sc>=24) return "클리마 탐험가";
+  if(sc>=14) return "그랑크뤼 길 산책자";
+  return "부르고뉴 첫 방문객";
+}
+
+/* sheet helpers */
+const KI=[["Saint-Vincent","stvincent"],["Grands Jours","glasses"],["Musique","violin"],["Vendanges","hotte"],["1일째","tastevin"],["2일째","barrel"],["Adjugé","barrel"],["3일째","paulee"]];
+function openSheet(html,ic){
+  if(ic===undefined){const head=html.slice(0,160);const m=KI.find(([k])=>head.includes(k));ic=m&&m[1];}
+  if(ic) html=html.replace(/(<div class="kicker">[\s\S]*?<\/h2>)/,`<div class="hero">${icon(ic)}<div>$1</div></div>`); $("sheet").innerHTML=`<div class="tiles" aria-hidden="true"></div>`+html; $("veil").classList.add("on"); const f=$("sheet").querySelector("button"); f&&f.focus(); }
+function closeSheet(){ $("veil").classList.remove("on"); render(); }
+function addStamp(label,sub,ink,ic){ S.stamps.push({label,sub,ink,ic,rot:Math.round(Math.random()*24-12)}); }
+function logIt(t){ S.log.unshift({m:MONTHS[S.month],t}); }
+function advance(){ S.month++; if(S.month>=12){S.done=true;} }
+
+let QN=0;
+function quizBlock(q,opts,a,why,onDone,meta){
+  meta=meta||{};const qid="q"+(++QN);
+  setTimeout(()=>{
+    const box=document.getElementById(qid);
+    box.querySelectorAll(".opt").forEach((b,i)=>b.addEventListener("click",()=>{
+      box.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true; if(j===a)x.classList.add("right");});
+      const ok=i===a; if(!ok) b.classList.add("wrong");
+      const fb=box.querySelector(".fb"); fb.innerHTML=`<div class="fbrow">${ok?OK_SVG:NO_SVG}<div>${ok?"<b style='color:var(--glaze)'>정답!</b> ":"<b style='color:var(--pinot)'>아쉬워요.</b> "}${why}</div></div>`; fb.classList.add("on");
+      onDone(ok,box);
+    }));
+  });
+  const head=meta.icon?`<div class="qhead"><span class="qic">${icon(meta.icon)}</span><div><div class="ql">${meta.label||"클리마 퀴즈"}</div><p>${q}</p></div></div>`:`<div class="ql">${meta.label||"클리마 퀴즈"}</div><p>${q}</p>`;
+  const ois=opts.map(optIcon),allIc=ois.every(Boolean);
+  return `<div class="q${meta.cls?' '+meta.cls:''}" id="${qid}">${head}<div class="opts">${opts.map((o,i)=>{const oi=allIc?ois[i]:null;return `<button class="opt">${oi?`<span class="oic">${oi}</span>`:`<span class="onum">${i+1}</span>`}<span class="otx">${o}</span></button>`;}).join("")}</div><div class="fb"></div></div>`;
+}
+
+function foodBlock(f,done,dish){
+  return quizBlock(f.q,f.opts,f.a,f.why,(ok,box)=>{ S.know+=ok?2:1; if(ok) S.meals=(S.meals||0)+1;
+    box.querySelector(".fb").insertAdjacentHTML("afterbegin",`<div class="dish">${icon(dish)}<div><b>${DISH_NAME[dish]}</b><br><span style="font-size:13px;color:var(--muted)">오늘의 식탁에 올랐어요</span></div></div>`); done(); },{icon:"pairing",label:"오늘의 페어링",cls:"qpair"});
+}
+function openVillage(k){
+  const v=V[k];
+  const again=S.visited[k];
+  let html=villageHero(k)+(again?`<p class="again">다시 찾은 마을이에요</p>`:'')+compactBlocks(k);
+  if(again){
+    html+=`<p class="story" style="color:var(--muted)">이미 스탬프를 받은 마을이에요. ${SEASON[S.month][0]}의 ${v.ko}는 또 다른 얼굴이지만, 새 스탬프는 다른 마을에서 받을 수 있어요.</p>
+     <div class="row"><button class="btn ghost" id="cx">다른 곳 고르기</button><button class="btn" id="stay">그래도 여기서 이번 달 보내기</button></div>`;
+    openSheet(html,'');wireHero();
+    $("cx").onclick=closeSheet;
+    $("stay").onclick=()=>{logIt(`${v.ko}에서 여유로운 한 달 (+지식 1)`);S.know+=1;advance();closeSheet();};
+    return;
+  }
+  let answered=0;
+  const both=()=>{ if(++answered===2) $("cont").disabled=false; };
+  html+=quizBlock(v.q,v.opts,v.a,v.why,ok=>{ S.know+=ok?3:1; both(); },{icon:"climats"});
+  html+=foodBlock(v.food,both,v.dish);
+  html+=`<div class="row"><button class="btn ghost" id="cx">다른 마을 보기</button><button class="btn" id="cont" disabled>스탬프 받기</button></div>`;
+  openSheet(html,'');wireHero();
+  $("cx").onclick=()=>{ $("veil").classList.remove("on"); };
+  $("cont").onclick=()=>{
+    S.visited[k]=true; S.dishes=(S.dishes||[]).concat(v.dish); addStamp(v.fr,MONTHS[S.month],v.ink,v.icon); logIt(`${v.ko} 방문 — 스탬프 획득 · ${v.food.opts[v.food.a].split(" (")[0]}`);
+    stampScene(v.fr,MONTHS[S.month],v.ink,`${v.ko} 스탬프를 받았어요.`);
+    advance();
+  };
+}
+
+function stampScene(label,sub,ink,msg,extra,ic){
+  openSheet(`<div class="kicker">Tampon</div><h2 id="shTitle">${msg}</h2>
+   <div class="stampbig">${stampSVG(label,sub,ink,-6,ic||S.stamps.length&&S.stamps[S.stamps.length-1].ic)}</div>${extra||""}
+   <div class="row"><button class="btn" id="ok">${S.done?'여행 마무리하기':'다음 달로'}</button></div>`);
+  $("ok").onclick=()=>{ closeSheet(); if(S.done) showTab("pass"); };
+}
+
+/* ---------- events ---------- */
+$("evGo").onclick=()=>{ const ev=EVENTS[S.month]; if(!ev) return; ({stv,gj,mv,harv,tg})[ev.id](); };
+
+function stv(){
+  let html=`<div class="kicker">Saint-Vincent Tournante</div><h2 id="shTitle">볼네의 아침, 깃발 행렬이 출발해요</h2>
+   <div class="story">새벽부터 마을 골목이 종이꽃으로 덮였어요. 부르고뉴 곳곳의 와인 형제회 회원들이 마을마다 모시는 <strong>생 뱅상 성상</strong>을 메고 행진합니다. 입구에서 받은 시음 키트에는 축제 로고가 새겨진 잔과 목에 거는 잔 홀더가 들어 있어요.</div>`;
+  html+=quizBlock("각 마을의 생 뱅상 성상은 축제가 끝나면 1년 동안 어디에 머물까요?",["마을 성당 제단","마을의 한 가정집","타스트뱅 기사단 본부"],1,"성상은 해마다 마을의 한 가정에 맡겨져 1년을 함께 지내요. 재배자들의 연대를 상징하는 오랜 전통입니다.",ok=>{S.know+=ok?4:1;$("cont").disabled=false;},{icon:"stvincent",label:"축제 퀴즈"});
+  html+=`<div class="row"><button class="btn red" id="cont" disabled>축제 스탬프 받기</button></div>`;
+  openSheet(html);
+  $("cont").onclick=()=>{S.budget-=25;addStamp("Saint-Vincent","볼네 · 1월","#8c2a3a","stvincent");addStamp("Tournante","시음 키트","#ecb52a","glasses");logIt("생 뱅상 투르낭트 참가 — 시음 키트 €25, 스탬프 2개");advance();stampScene("Saint-Vincent","볼네 · 1월","#8c2a3a","축제 스탬프 2개를 받았어요!","","stvincent");};
+}
+
+function gj(){
+  const items=[{t:"프르미에 크뤼 (1er Cru)",r:1},{t:"그랑크뤼 (Grand Cru)",r:2},{t:"마을급 (Village)",r:0}];
+  let pick=[];
+  let html=`<div class="kicker">Grands Jours de Bourgogne</div><h2 id="shTitle">시음 테이블의 순서를 정해 주세요</h2>
+   <div class="story">한 생산자의 테이블에 같은 해 와인 세 병이 놓였어요. 부르고뉴에서는 밭의 등급이 올라갈수록 와인이 더 진하고 복합적이에요. <strong>가벼운 것부터 묵직한 것 순서로</strong> 눌러 따라 주세요.</div>
+   <div class="q"><div class="ql">시음 순서</div><div class="order" id="ord">${items.map((it,i)=>`<button class="opt" data-i="${i}"><span>${it.t}</span><span class="n" hidden></span></button>`).join("")}</div><div class="fb" id="gfb"></div></div>
+   <div class="row"><button class="btn red" id="cont" disabled>스탬프 받기</button></div>`;
+  openSheet(html);
+  document.querySelectorAll("#ord .opt").forEach(b=>b.onclick=()=>{
+    if(b.disabled) return; b.disabled=true; pick.push(+b.dataset.i);
+    const n=b.querySelector(".n"); n.hidden=false; n.textContent=pick.length;
+    if(pick.length===3){
+      const ok=pick.every((p,i)=>items[p].r===i);
+      $("gfb").innerHTML=ok?"<b style='color:var(--glaze)'>완벽해요.</b> 마을급, 프르미에 크뤼, 그랑크뤼 순서로 마시면 각 밭의 차이가 선명하게 느껴집니다.":"<b style='color:var(--pinot)'>순서가 바뀌었어요.</b> 마을급 → 프르미에 크뤼 → 그랑크뤼 순서가 기본이에요. 그랑크뤼를 먼저 마시면 다음 와인이 밋밋하게 느껴지거든요.";
+      $("gfb").classList.add("on"); S.know+=ok?4:1; $("cont").disabled=false;
+    }
+  });
+  $("cont").onclick=()=>{addStamp("Grands Jours","박람회 · 3월","#357a5b","glasses");logIt("그랑 주르 드 부르고뉴 시음회 참가");advance();stampScene("Grands Jours","박람회 · 3월","#357a5b","박람회 스탬프를 받았어요.");};
+}
+
+function mv(){
+  let html=`<div class="kicker">Musique &amp; Vin au Clos Vougeot</div><h2 id="shTitle">클로 드 부조 성의 여름밤 음악회</h2>
+   <div class="story">수도사들이 쓰던 거대한 포도 압착기 옆에서 현악 사중주가 울려요. 이 축제는 2008년 부르고뉴의 두 와인 인사가 만든 협회가 주최합니다. 연주 뒤에는 생산자들이 직접 와인을 따라 줘요.</div>`;
+  html+=quizBlock("이 축제와 협회가 꾸준히 후원하는 대상은?",["젊은 음악가","포도밭 복원 사업","와인 학교 장학생"],0,"젊은 음악가들의 학업과 활동을 지원하고, 현악기를 빌려주는 악기 기금도 운영해요.",ok=>{S.know+=ok?4:1;$("cont").disabled=false;},{icon:"violin",label:"축제 퀴즈"});
+  html+=`<div class="row"><button class="btn red" id="cont" disabled>입장권 €60 · 스탬프 받기</button></div>`;
+  openSheet(html);
+  $("cont").onclick=()=>{S.budget-=60;addStamp("Musique & Vin","부조 · 6월","#241e1a","violin");logIt("뮈지크 에 뱅 음악회 — 입장권 €60");advance();stampScene("Musique & Vin","부조 · 6월","#241e1a","음악회 스탬프를 받았어요.");};
+}
+
+function harv(){
+  let html=`<div class="kicker">Les Vendanges</div><h2 id="shTitle">가장 잘 익은 순간에 송이를 따세요</h2>
+   <div class="story">도멘 주인이 전지가위를 건네며 말해요. "너무 이르면 시고, 너무 늦으면 무거워져요." 바늘이 <strong>점선 안 초록-보라 구간</strong>에 왔을 때 버튼을 누르세요. 기회는 세 번이에요.</div>
+   <div class="q"><div class="meter" aria-hidden="true"><div class="zone"></div><div class="needle" id="needle"></div></div>
+    <div class="mlabels"><span>덜 익음</span><span>적기</span><span>너무 익음</span></div>
+    <div class="row" style="justify-content:center"><button class="btn red" id="cut">✂ 지금 따기</button></div>
+    <div class="fb" id="hfb" style="text-align:center"></div></div>
+   <div class="row"><button class="btn" id="cont" disabled>수확 식사 참석 · 스탬프 받기</button></div>`;
+  openSheet(html);
+  let pos=0,dir=1,tries=0,best=0,raf;
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const needle=$("needle");
+  function step(){pos+=dir*(reduce?0.6:1.4);if(pos>=100||pos<=0)dir*=-1;needle.style.left=pos+"%";raf=requestAnimationFrame(step);}
+  raf=requestAnimationFrame(step);
+  $("cut").onclick=()=>{
+    tries++; const inZone=pos>=45&&pos<=62; const near=pos>=38&&pos<=70;
+    const pts=inZone?3:near?1:0; best=Math.max(best,pts);
+    $("hfb").innerHTML=(inZone?"🍇 완벽한 송이!":near?"조금 아쉬워요.":"이 송이는 아직이에요.")+` (${tries}/3)`; $("hfb").classList.add("on");
+    if(tries>=3||inZone){cancelAnimationFrame(raf);$("cut").disabled=true;S.know+=best+1;$("cont").disabled=false;
+      $("hfb").innerHTML+=`<br>수확이 끝나면 일꾼들과 함께하는 식사가 기다려요. 뫼르소의 '폴레'도 원래 이런 수확 마무리 잔치에서 시작됐답니다.`;}
+  };
+  $("cont").onclick=()=>{cancelAnimationFrame(raf);addStamp("Vendanges","수확 · 9월","#5d8a3a","hotte");logIt(`방당주 참가 — 수확 점수 ${best}/3`);advance();stampScene("Vendanges","수확 · 9월","#5d8a3a","수확 스탬프를 받았어요.");};
+}
+
+/* Trois Glorieuses: three days */
+function tg(){
+  let html=`<div class="kicker">Les Trois Glorieuses · 1일째 토요일</div><h2 id="shTitle">클로 드 부조 성, 촛불 아래 만찬</h2>
+   <div class="story">붉은색과 금색 망토를 두른 기사단이 은잔을 목에 걸고 입장해요. 노래와 건배가 이어지는 이 만찬은 1930년대 불황 속에서 부르고뉴 와인을 알리려고 시작됐습니다.</div>`;
+  html+=quizBlock("기사단이 목에 거는 얕은 은잔의 이름은?",["타스트뱅 (tastevin)","소믈리에 잔","코르크 메달"],0,"타스트뱅은 촛불 아래 셀러에서 와인 색을 보던 얕은 은잔이에요. 기사단의 이름도 여기서 왔습니다.",ok=>{S.know+=ok?3:1;$("cont").disabled=false;},{icon:"tastevin",label:"축제 퀴즈"});
+  html+=`<div class="row"><button class="btn red" id="cont" disabled>2일째로 · 오스피스 드 본 경매</button></div>`;
+  openSheet(html);
+  $("cont").onclick=()=>{addStamp("Clos de Vougeot","만찬 · 11월","#241e1a","tastevin");tgAuction();};
+}
+function tgAuction(){
+  const lot={name:"Beaune 1er Cru · Cuvée Nicolas Rolin",start:400};
+  let price=lot.start,leader="경매사",candles=3,over=false;
+  let html=`<div class="kicker">Les Trois Glorieuses · 2일째 일요일</div><h2 id="shTitle">오스피스 드 본 자선 경매</h2>
+   <div class="story">본 시장의 홀이 사람들로 가득해요. 오텔 디유 포도밭에서 난 새 빈티지가 오크통 단위로 경매에 올라요. 수익은 병원 운영과 자선에 쓰입니다. 오늘 체험은 오크통 대신 <strong>상징적인 한 병</strong>을 두고 겨뤄요. 실제 경매는 전문가와 등록 구매자만 참여할 수 있어요.</div>
+   <div class="auction" aria-live="polite">
+     <div class="lot">${lot.name}</div>
+     <div class="price" id="price">€${price}</div>
+     <div class="who" id="who">경매 시작가입니다.</div>
+     <div style="margin:8px 0" id="cdl"></div>
+   </div>
+   <div class="row"><button class="btn ghost" id="pass">입찰 그만하기</button><button class="btn red" id="bid">+€50 입찰</button></div>`;
+  openSheet(html);
+  const rivals=["뉴욕의 수집가","홍콩의 와인숍","파리의 레스토랑","본의 네고시앙"];
+  const limit=600+Math.floor(Math.random()*500);
+  function cd(){$("cdl").innerHTML=Array.from({length:3},(_,i)=>`<span class="candle ${i<candles?'':'out'}"></span>`).join("")+`<span style="font-size:12px;color:#bdb6a6">촛불이 꺼지면 낙찰</span>`;}
+  cd();
+  function finish(win){
+    over=true;
+    let extra;
+    if(win){S.budget-=price;addStamp("Hospices","낙찰 · 11월","#ecb52a","barrel");logIt(`오스피스 드 본 경매 낙찰 €${price} (자선 기부)`);extra=`<p class="story">€${price}에 낙찰! 이 돈은 병원 운영과 자선에 쓰여요.</p>`;}
+    else{addStamp("Hospices","관람 · 11월","#ecb52a","barrel");S.know+=1;logIt(`오스피스 드 본 경매 관람 — ${leader}에게 €${price}에 낙찰`);extra=`<p class="story">${leader}에게 €${price}에 낙찰됐어요. 홀 밖 대형 스크린 앞의 축제 분위기도 경매만큼 즐거워요.</p>`;}
+    openSheet(`<div class="kicker">Adjugé !</div><h2 id="shTitle">${win?'낙찰받았어요':'경매가 끝났어요'}</h2>${extra}
+      <div class="row"><button class="btn red" id="nx">3일째로 · 뫼르소 폴레</button></div>`);
+    $("nx").onclick=tgPaulee;
+  }
+  function rivalTurn(){
+    if(over) return;
+    if(price+50<=limit && Math.random()<0.8){
+      price+=50;leader=rivals[Math.floor(Math.random()*rivals.length)];candles=3;
+      $("price").textContent="€"+price;$("who").textContent=`${leader}가 €${price}에 입찰했어요.`;cd();
+    }else{
+      candles=0;cd();$("who").textContent="경쟁자가 손을 내렸어요.";setTimeout(()=>finish(leader==="당신"),700);
+    }
+  }
+  $("bid").onclick=()=>{
+    if(over) return;
+    if(price+50>S.budget){$("who").textContent="예산이 부족해요.";return;}
+    price+=50;leader="당신";candles=3;$("price").textContent="€"+price;$("who").textContent=`당신이 €${price}에 입찰했어요.`;cd();
+    $("bid").disabled=true;setTimeout(()=>{$("bid").disabled=false;rivalTurn();},650);
+  };
+  $("pass").onclick=()=>{ if(over) return; if(leader==="당신"){finish(true);return;}
+    let n=3;const t=setInterval(()=>{n--;candles=n;cd();if(n<=0){clearInterval(t);if(leader==="경매사"){leader="본의 네고시앙";}finish(false);}},350);};
+}
+function tgPaulee(){
+  let html=`<div class="kicker">Les Trois Glorieuses · 3일째 월요일</div><h2 id="shTitle">뫼르소 성의 라 폴레</h2>
+   <div class="story">긴 테이블에 수백 명이 앉아요. 규칙은 하나, <strong>각자 가져온 와인을 옆 사람과 나눈다</strong>. 생산자들은 셀러 깊숙이 아껴 둔 오래된 병을 들고 옵니다. 당신은 무엇을 들고 갈까요?</div>
+   <div class="q"><div class="ql">내가 나눌 한 병</div><div class="opts">
+    <button class="opt" data-p="3">여행 중 들른 도멘의 마을급 와인과 에푸아스 치즈 한 조각</button>
+    <button class="opt" data-p="2">한국에서 가져온 영동 와인 한 병</button>
+    <button class="opt" data-p="1">공항 면세점에서 산 유명 브랜드 샴페인</button>
+   </div><div class="fb" id="pfb"></div></div>
+   <div class="row"><button class="btn red" id="cont" disabled>폴레 스탬프 받기</button></div>`;
+  openSheet(html);
+  const msg={3:"테이블이 환호해요. 폴레에서는 비싼 병보다 이야기가 있는 병이 사랑받아요.",2:"옆자리 생산자가 신기해하며 한국 포도 품종을 물어봐요. 와인이 대화를 여는 순간이에요.",1:"반가운 한 잔이지만, 부르고뉴 사람들은 '우리 동네 와인'을 나눌 때 가장 기뻐해요."};
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".opt").forEach(x=>x.disabled=true);b.classList.add("right");
+    const p=+b.dataset.p;S.know+=p;$("pfb").innerHTML=msg[p];$("pfb").classList.add("on");$("cont").disabled=false;});
+  $("cont").onclick=()=>{addStamp("La Paulée","뫼르소 · 11월","#8c2a3a","paulee");logIt("트루아 글로리외즈 사흘 완주 — 스탬프 3개");advance();
+    stampScene("La Paulée","뫼르소 · 11월","#8c2a3a","트루아 글로리외즈를 완주했어요!",`<p class="story" style="text-align:center">실제 올해 일정은 <b>2026년 11월 14–16일</b>이에요.</p>`);};
+}
+
+/* tabs */
+function showTab(t){
+  const T=t==="map"?"Map":t==="pass"?"Pass":t;
+  document.querySelectorAll(".tb").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===T));
+  ["Map","Cal","Pass","Table"].forEach(n=>$("pane"+n).hidden=n!==T);
+  $("content").scrollTop=0;
+}
+document.querySelectorAll(".tb").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+$("reset").onclick=()=>{S=fresh();S.started=true;render();showTab("map");};
+$("veil").addEventListener("click",e=>{ if(e.target.id==="veil" && !S._lock){ /* keep sheets modal to protect turn flow */ }});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && $("veil").classList.contains("on") && $("cx")){ $("veil").classList.remove("on"); }});
+
+const YEAR=[
+ ["stvincent","1월 마지막 주말","생 뱅상 투르낭트","Saint-Vincent Tournante","2027년 1월 30–31일, 볼네에서 83회째 열려요.",0],
+ ["glasses","3월","그랑 주르 드 부르고뉴","Grands Jours de Bourgogne","전문가 대상 박람회. 2026년은 3월 9–13일에 열렸어요.",0],
+ ["violin","6월 말","뮈지크 에 뱅","Musique & Vin au Clos Vougeot","음악회와 시음. 2026년은 6월 20–28일에 열렸어요.",0],
+ ["hotte","9월","방당주 (수확)","Les Vendanges","마을 전체가 포도를 따는 계절이에요.",0],
+ ["barrel","11월 셋째 주말","레 트루아 글로리외즈","Les Trois Glorieuses","2026년 11월 14–16일. 15일(일)에 오스피스 드 본 166회 경매가 열려요.",1]
+];
+function drawYear(){ $("year").innerHTML=YEAR.map(([ic,d,ko,fr,p,soon])=>`<li>${icon(ic)}<div><span class="d">${d}</span>${soon?'<span class="soon">곧</span>':''}<b>${ko}</b><i>${fr}</i><p>${p}</p></div></li>`).join(""); }
+const OB=[
+ [["roof","1년, 12번의 여행","한 달에 한 곳씩 마을을 골라 여권에 스탬프를 모아요."],["chardonnay","15개 와인 마을","샤블리부터 마코네까지. 여행은 12번뿐이니 어디로 갈지 골라요."]],
+ [["escargot","현지 식탁 페어링","에스카르고, 에푸아스 같은 요리 중 마을 와인과 어울리는 것을 맞혀요."],["epoisses","내 식탁 컬렉션","맞힌 요리가 식탁에 하나씩 올라가요."]],
+ [["stvincent","그 달에만 열리는 축제","생 뱅상 행렬, 수확, 클로 드 부조 음악회에 참가해요."],["barrel","오스피스 드 본 경매","11월엔 촛불 경매에 직접 입찰해 보세요."]]
+];
+let obi=0;
+function drawOb(){
+  $("ob").innerHTML=OB[obi].map(([ic,b,t])=>`<div class="obc">${icon(ic)}<div><b>${b}</b><span>${t}</span></div></div>`).join("");
+  $("obDots").innerHTML=OB.map((_,i)=>`<i class="${i===obi?'on':''}"></i>`).join("");
+  $("obNext").textContent=obi<OB.length-1?"다음":"여행 시작하기";
+}
+function closeSplash(){ $("splash").classList.add("gone"); S.started=true; save(); setTimeout(()=>$("splash").hidden=true,420); if(!S.guided) openGuide("info",null,"first"); }
+$("obNext").onclick=()=>{ if(obi<OB.length-1){obi++;drawOb();} else closeSplash(); };
+$("obSkip").onclick=closeSplash;
+/* ---------- Bourgogne guide: first page + simplified wine map ---------- */
+const GEO={chablis:[47.8147,3.7984],dijon:[47.3220,5.0415],gevrey:[47.2264,4.9667],chambolle:[47.1856,4.9539],vougeot:[47.1745,4.9621],vosne:[47.1592,4.9570],nuits:[47.1372,4.9495],aloxe:[47.0636,4.8652],beaune:[47.0260,4.8400],pommard:[47.0083,4.7958],volnay:[46.9998,4.7763],meursault:[46.9776,4.7703],puligny:[46.9466,4.7526],mercurey:[46.8407,4.7171],pouilly:[46.2843,4.7460]};
+const REG={
+ chablis:{ko:"샤블리 · 그랑 오세루아",fr:"Chablis",c:"#6f9a4a",d:"코트 도르에서 북서쪽으로 약 130km. 굴 화석이 섞인 석회 토양에서 날카로운 샤르도네가 나요."},
+ chatillon:{ko:"샤티요네",fr:"Châtillonnais",c:"#9a8f73",d:"부르고뉴 북쪽 끝, 크레망 드 부르고뉴(스파클링)로 알려진 작은 산지예요."},
+ nuits:{ko:"코트 드 뉘",fr:"Côte de Nuits",c:"#8c2a3a",d:"디종 남쪽부터 이어지는 언덕. 그랑크뤼 레드 대부분이 이곳에 있고 거의 피노 누아예요."},
+ beaune:{ko:"코트 드 본",fr:"Côte de Beaune",c:"#c99418",d:"코르통 언덕부터 몽라셰까지. 위대한 화이트와 부드러운 레드가 함께 나요."},
+ chalon:{ko:"코트 샬로네즈",fr:"Côte Chalonnaise",c:"#357a5b",d:"코트 도르 남쪽의 완만한 언덕. 품질 대비 가격이 좋은 레드·화이트가 많아요."},
+ macon:{ko:"마코네",fr:"Mâconnais",c:"#b5823a",d:"부르고뉴의 남쪽, 햇살 좋은 샤르도네의 땅. 솔뤼트레 바위가 랜드마크예요."}
+};
+const V_REG={chablis:"chablis",dijon:"nuits",gevrey:"nuits",chambolle:"nuits",vougeot:"nuits",vosne:"nuits",nuits:"nuits",aloxe:"beaune",beaune:"beaune",pommard:"beaune",volnay:"beaune",meursault:"beaune",puligny:"beaune",mercurey:"chalon",pouilly:"macon"};
+/* zoom view label side: L = left of dot, R = right */
+const ZSIDE={dijon:"L",gevrey:"L",chambolle:"L",vougeot:"R",vosne:"L",nuits:"R",aloxe:"R",beaune:"R",pommard:"L",volnay:"R",meursault:"L",puligny:"R",mercurey:"R"};
+const WM_VIEWS={
+ all:{lat0:47.95,lat1:46.15,lon0:3.35,lon1:5.45},
+ cote:{lat0:47.36,lat1:46.80,lon0:4.60,lon1:5.20}
+};
+const COSLAT=0.682;
+function wmK(v){return 360/((v.lon1-v.lon0)*COSLAT);}
+function wmP(v,lat,lon){const k=wmK(v);return [((lon-v.lon0)*COSLAT*k),((v.lat0-lat)*k)];}
+function wmPath(v,pts){return pts.map(([a,b],i)=>{const [x,y]=wmP(v,a,b);return (i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);}).join(" ");}
+function kmBetween(a,b){const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;const h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+const RIVERS={
+ saone:[[47.40,5.45],[47.19,5.39],[47.10,5.27],[47.00,5.15],[46.95,5.09],[46.90,5.02],[46.85,4.93],[46.781,4.865],[46.68,4.90],[46.563,4.915],[46.45,4.88],[46.307,4.840],[46.15,4.80]],
+ yonne:[[47.95,3.42],[47.86,3.52],[47.798,3.578],[47.70,3.60],[47.58,3.56],[47.46,3.52],[47.30,3.50]],
+ serein:[[47.95,3.74],[47.88,3.76],[47.814,3.805],[47.72,3.92],[47.62,4.05],[47.50,4.15]]
+};
+const STRIPS={
+ nuits:[[47.29,5.01],[47.2264,4.9667],[47.1856,4.9539],[47.1592,4.9570],[47.1372,4.9495],[47.08,4.915]],
+ beaune:[[47.075,4.895],[47.0636,4.8652],[47.0260,4.8400],[47.0083,4.7958],[46.9776,4.7703],[46.9466,4.7526],[46.910,4.694],[46.885,4.625]],
+ chalon:[[46.885,4.735],[46.8407,4.7171],[46.78,4.745],[46.71,4.68]],
+ macon:[[46.56,4.89],[46.47,4.81],[46.38,4.77],[46.2843,4.7460],[46.24,4.72]]
+};
+let GD={tab:"info",view:"all",k:null,mode:"view",ret:null};
+
+function guideInfoHTML(){
+  const pyr=[["Grand Cru","그랑크뤼","약 1%","#8c2a3a",34],["Premier Cru","프르미에 크뤼","약 10%","#c99418",54],["Village","빌라주 (마을)","약 37%","#357a5b",76],["Régional","레지오날 (부르고뉴)","약 52%","#8a8273",98]];
+  const T=[[6,-1],[8,-1],[12,2],[16,5],[20,9],[24,12],[27,14],[26,14],[22,10],[17,7],[10,3],[6,0]];
+  const y=t=>124-(t+5)*(100/35), bx=i=>30+(i+.5)*(304/12);
+  let chart=`<svg viewBox="0 0 340 150" role="img" aria-label="디종 월별 평균 최고·최저 기온. 1월 최고 6도 최저 영하 1도, 7월 최고 27도 최저 14도.">`;
+  [0,10,20,30].forEach(t=>{chart+=`<line x1="28" x2="336" y1="${y(t)}" y2="${y(t)}" stroke="#cfc7b6" stroke-width="1" ${t?'stroke-dasharray="2 3"':''}/><text class="gd-svgt" x="22" y="${y(t)+3.5}" text-anchor="end" fill="#6c665b">${t}°</text>`;});
+  chart+=`<rect x="${bx(8)-12}" y="10" width="24" height="${y(-5)-10}" rx="6" fill="#ecb52a" opacity=".22"/><text class="gd-svgt" x="${bx(8)}" y="9" text-anchor="middle" font-weight="700" fill="#8a6a10">수확</text>`;
+  T.forEach(([hi,lo],i)=>{chart+=`<rect x="${bx(i)-6}" y="${y(hi)}" width="12" height="${y(lo)-y(hi)}" rx="6" fill="#8c2a3a"/><text class="gd-svgt" x="${bx(i)}" y="${y(hi)-4}" text-anchor="middle" font-size="9" font-weight="700">${hi}</text><text class="gd-svgt" x="${bx(i)}" y="142" text-anchor="middle" fill="#6c665b">${i+1}월</text>`;});
+  chart+=`</svg>`;
+  /* cross-section of the Côte d'Or slope, west (left) to east (right) */
+  const sy=x=>50+(x-70)*78/165;
+  const seg=(a,b,c)=>`<line x1="${a}" y1="${sy(a)}" x2="${b}" y2="${sy(b)}" stroke="${c}" stroke-width="7" stroke-linecap="butt"/>`;
+  let vines="";for(let x=98;x<232;x+=7){vines+=`<line x1="${x}" y1="${sy(x)-1}" x2="${x}" y2="${sy(x)-7}" stroke="#357a5b" stroke-width="1.6" stroke-linecap="round"/>`;}
+  let trees="";[[14,40],[30,38],[46,40],[60,44]].forEach(([x,yy])=>{trees+=`<path d="M${x} ${yy} l-6 0 l6 -14 l6 14 z" fill="#357a5b" stroke="#241e1a" stroke-width="1.2" stroke-linejoin="round"/>`;});
+  const lab=(x,ty,t,c)=>`<line x1="${x}" y1="${sy(x)-8}" x2="${x}" y2="${ty+3}" stroke="${c}" stroke-width="1"/><text class="gd-svgt" x="${x}" y="${ty}" text-anchor="middle" font-weight="700" fill="${c}">${t}</text>`;
+  const section=`<svg viewBox="0 0 340 176" role="img" aria-label="코트 도르 단면도. 서쪽 언덕 위는 숲, 중턱에 그랑크뤼, 그 위아래로 프르미에 크뤼, 아래쪽에 마을 등급, 평지에 레지오날 등급 밭이 있어요.">
+    <circle cx="316" cy="24" r="11" fill="#ecb52a" stroke="#241e1a" stroke-width="1.5"/>
+    <path d="M300 34 L250 64 M296 26 L232 44" stroke="#ecb52a" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <text class="gd-svgt" x="316" y="50" text-anchor="middle" font-size="9" fill="#6c665b">아침 해</text>
+    <path d="M0 44 L70 50 L235 128 L340 134 V176 H0Z" fill="#e7dfcc" stroke="#241e1a" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M0 70 L70 74 L235 146 L340 150" fill="none" stroke="#cfc7b6" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <path d="M0 98 L80 100 L240 162 L340 166" fill="none" stroke="#cfc7b6" stroke-width="1.4" stroke-dasharray="5 4"/>
+    ${trees}
+    ${seg(95,125,"#c99418")}${seg(125,165,"#8c2a3a")}${seg(165,190,"#c99418")}${seg(190,235,"#357a5b")}
+    <line x1="235" y1="128" x2="340" y2="134" stroke="#8a8273" stroke-width="7"/>
+    ${vines}
+    <rect x="236" y="121" width="16" height="7" rx="2" fill="#241e1a"/><text class="gd-svgt" x="244" y="117" text-anchor="middle" font-size="8.5" fill="#241e1a">D974</text>
+    ${lab(145,24,"그랑크뤼","#8c2a3a")}${lab(108,40,"프르미에 크뤼","#a77c12")}${lab(212,72,"마을","#357a5b")}
+    <text class="gd-svgt" x="292" y="124" text-anchor="middle" font-weight="700" fill="#5d574d">레지오날</text>
+    <text class="gd-svgt" x="30" y="16" text-anchor="middle" font-weight="700" fill="#357a5b">숲·오트 코트</text>
+    <text class="gd-svgt" x="40" y="88" text-anchor="middle" font-size="9" fill="#6c665b">석회암</text>
+    <text class="gd-svgt" x="150" y="140" text-anchor="middle" font-size="9" fill="#6c665b">석회암 + 이회토</text>
+    <text class="gd-svgt" x="6" y="170" font-size="9" font-weight="700" fill="#6c665b">서 W</text>
+    <text class="gd-svgt" x="334" y="170" text-anchor="end" font-size="9" font-weight="700" fill="#6c665b">동 E · 손 강 평야</text>
+  </svg>`;
+  return `
+  <p class="gd-lead">부르고뉴(Bourgogne)는 프랑스 동부, 파리에서 남동쪽으로 약 300km 떨어져 있어요. 북쪽 끝 샤블리부터 남쪽 마코네까지 약 200km에 포도밭이 흩어져 있고, 그 심장인 <strong>코트 도르(황금 언덕)</strong>는 디종에서 상트네까지 50km 남짓 이어지는 좁은 언덕이에요.</p>
+  <div class="gd-nums">
+    <div><b>약 3만 ha</b><span>포도밭 면적</span></div>
+    <div><b>84</b><span>AOC (원산지 명칭)</span></div>
+    <div><b>1,247</b><span>클리마 · 이름 붙은 밭</span></div>
+    <div><b>33</b><span>그랑크뤼</span></div>
+  </div>
+  <p class="gd-note">숫자는 부르고뉴 와인 협회(BIVB)·유네스코 공개 자료 기준이며 해마다 조금씩 달라요.</p>
+
+  <div class="gd-sec"><div class="gd-h">부르고뉴는 왜 유명할까</div>
+   <ul class="gd-why">
+    <li>${icon("climats")}<div><b>밭 한 조각마다 이름이 있어요</b><span>돌담과 작은 길로 나뉜 포도밭 구획을 ‘클리마(Climat)’라고 해요. 바로 옆 밭인데도 맛이 달라서, 2015년 유네스코 세계유산이 됐어요.</span></div></li>
+    <li>${icon("monk")}<div><b>천 년 동안 쌓은 수도사의 기록</b><span>중세 클뤼니·시토 수도회 수도사들이 밭을 나누고 맛을 기록했어요. 클로 드 부조의 돌담이 그 흔적이에요.</span></div></li>
+    <li>${icon("grape_pinot")}<div><b>한 품종, 땅의 차이</b><span>레드는 피노 누아, 화이트는 샤르도네. 품종을 섞지 않으니 맛의 차이가 곧 땅의 차이예요.</span></div></li>
+    <li>${icon("field1")}<div><b>작아서 더 귀해요</b><span>로마네콩티 밭은 1.8ha, 축구장 약 2.5개 크기예요. 작은 가족 도멘이 대부분이라 한 해 나오는 양이 적어요.</span></div></li>
+   </ul></div>
+
+  <div class="gd-sec"><div class="gd-h">등급 피라미드 <small>전체 생산량 중 비율</small></div>
+   <div class="gd-pyr">${pyr.map(([fr,ko,p,c,w])=>`<div style="width:${w}%;background:${c}"><b>${fr}</b><span>${p}</span></div>`).join("")}</div>
+   <div class="gd-label">
+    <div><b>그랑크뤼</b><span>라벨에 마을 이름 없이 밭 이름만 · <i>Chambertin</i></span></div>
+    <div><b>프르미에 크뤼</b><span>마을 + 밭 이름 + 1er Cru · <i>Volnay 1er Cru Caillerets</i></span></div>
+    <div><b>마을</b><span>마을 이름 · <i>Meursault</i></span></div>
+    <div><b>레지오날</b><span>지역 이름 · <i>Bourgogne</i>, <i>Mâcon-Villages</i></span></div>
+   </div></div>
+
+  <div class="gd-sec"><div class="gd-h">지형 · 언덕의 어디에 있느냐</div>
+   <div class="gd-card">${section}</div>
+   <p class="gd-p">코트 도르는 <b>동쪽을 바라보는 언덕</b>이라 아침 해를 먼저 받고, 서쪽 언덕이 비구름을 막아 줘요. 쥐라기 바다 밑에서 생긴 <b>석회암과 이회토</b>가 층층이 쌓여 있어요. 물이 잘 빠지고 햇빛이 좋은 <b>언덕 중턱(해발 약 250–350m)</b>에 그랑크뤼가 모여 있고, 위로는 숲, 아래 평지로 갈수록 등급이 내려가요.</p></div>
+
+  <div class="gd-sec"><div class="gd-h">날씨 <small>디종 월평균 최고·최저 기온(°C), 대략</small></div>
+   <div class="gd-card">${chart}</div>
+   <p class="gd-p">바다에서 먼 <b>반대륙성 기후</b>예요. 겨울은 춥고 여름은 덥고, 하루 일교차가 커요. 포도가 겨우 익을 만큼 서늘한 북쪽 산지라서, 해마다 날씨에 따라 빈티지 맛이 크게 달라져요.</p>
+   <div class="gd-seasons">
+    <div><b>봄</b><em>3–5월</em><p>새싹이 트는 때. 4월 늦서리가 가장 큰 걱정이라 밤에 밭에 불을 피우기도 해요.</p></div>
+    <div><b>여름</b><em>6–8월</em><p>맑고 더워요. 갑작스런 소나기·우박에 대비해 우산을. 자전거 여행 최적기.</p></div>
+    <div><b>가을</b><em>9–10월</em><p>9월은 수확철. 도멘이 가장 바빠요. 10월 말엔 언덕이 황금빛으로 물들어요.</p></div>
+    <div><b>겨울</b><em>11–2월</em><p>0–6°C, 흐리고 안개가 잦아요. 11월 경매, 1월 생 뱅상 축제가 열려요.</p></div>
+   </div></div>
+
+  <div class="gd-sec"><div class="gd-h">방문 전에 알아 두면 좋아요</div>
+   <div class="gd-card"><ol class="gd-tips">
+    <li><span><b>도멘 방문은 대부분 예약제예요.</b> 간판 없는 작은 집이 많으니 이메일로 미리 연락하세요. 본·뉘생조르주의 시음장(caveau)은 예약 없이도 들를 수 있어요.</span></li>
+    <li><span><b>시음할 땐 뱉어도 괜찮아요.</b> 뱉는 통(크라쇼아르)을 쓰는 건 실례가 아니에요. 프랑스 음주운전 기준은 혈중 0.05%(초보 운전자 0.02%)예요.</span></li>
+    <li><span><b>점심시간(12–14시)과 일요일</b>엔 문 닫는 곳이 많아요. 레스토랑 점심도 예약하면 마음이 편해요.</span></li>
+    <li><span><b>포도밭 사이를 자전거로.</b> 본에서 상트네까지 ‘부아 데 비뉴(Voie des Vignes)’ 자전거 길이 약 20km 이어져요.</span></li>
+    <li><span><b>가는 길.</b> 파리 리옹역에서 TGV로 디종까지 약 1시간 40분, 디종에서 본까지 기차로 약 25분이에요.</span></li>
+   </ol></div></div>
+
+  <button class="gd-go" id="gdToMap">${icon("roof")}<div><b>와인 지도에서 15개 마을 찾아보기</b><span>마을을 누르면 위치와 지역을 알려 줘요</span></div></button>`;
+}
+
+function wmSVG(){
+  const key=GD.view, v=WM_VIEWS[key], k=wmK(v), H=Math.round((v.lat0-v.lat1)*k);
+  const P=(a,b)=>wmP(v,a,b);
+  let s=`<svg viewBox="0 0 360 ${H}" role="group" aria-label="${key==="all"?"부르고뉴 전체 와인 지도":"코트 도르 확대 지도"}"><defs><pattern id="wmHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="7" stroke="#cdbf9f" stroke-width="2"/></pattern></defs>`;
+  const river=pts=>`<path d="${wmPath(v,pts)}" fill="none" stroke="#7fa7b0" stroke-width="${key==="all"?2.4:3.2}" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+  if(key==="all"){
+    s+=river(RIVERS.yonne)+river(RIVERS.serein)+river(RIVERS.saone);
+    const [yx,yy]=P(47.60,3.56),[sx,sy]=P(46.60,4.95);
+    s+=`<text class="wm-t" x="${yx-6}" y="${yy}" text-anchor="end" font-style="italic">욘 강</text><text class="wm-t" x="${sx+8}" y="${sy}" font-style="italic">손 강</text>`;
+    for(const r of ["nuits","beaune","chalon","macon"]) s+=`<path d="${wmPath(v,STRIPS[r])}" fill="none" stroke="${REG[r].c}" stroke-width="${r==="macon"?18:13}" stroke-linecap="round" stroke-linejoin="round" opacity=".38"/>`;
+    const [cx,cy]=P(47.8147,3.7984),[tx,ty]=P(47.86,4.57);
+    s+=`<ellipse cx="${cx+4}" cy="${cy}" rx="20" ry="13" fill="${REG.chablis.c}" opacity=".35"/><circle cx="${tx}" cy="${ty}" r="10" fill="${REG.chatillon.c}" opacity=".35"/>`;
+    const rl=(r,a,b,anc,dx)=>{const [x,y]=P(a,b);return `<text class="wm-reg" x="${x+(dx||0)}" y="${y}" text-anchor="${anc}" fill="${REG[r].c}">${REG[r].fr}</text>`;};
+    s+=rl("chablis",47.74,3.80,"middle")+rl("chatillon",47.90,4.57,"middle")+rl("nuits",47.17,5.04,"start")+rl("beaune",46.97,4.93,"start")+rl("chalon",46.76,4.64,"end")+rl("macon",46.42,4.70,"end");
+    [["Auxerre","오세르",47.798,3.567],["Chalon-sur-Saône","샬롱쉬르손",46.781,4.854],["Mâcon","마콩",46.307,4.828]].forEach(([fr,ko,a,b])=>{const [x,y]=P(a,b);const left=fr==="Auxerre",low=fr.startsWith("Chalon");s+=`<rect x="${x-3.5}" y="${y-3.5}" width="7" height="7" fill="#fff" stroke="#5d574d" stroke-width="1.5"/><text class="wm-city" x="${left?x-7:x+7}" y="${low?y+14:y+4}" text-anchor="${left?"end":"start"}">${ko}</text>`;});
+    /* Côte d'Or zoom frame */
+    const Z=WM_VIEWS.cote,[z0x,z0y]=P(Z.lat0,Z.lon0),[z1x,z1y]=P(Z.lat1,Z.lon1);
+    s+=`<g class="wm-zoom" id="wmZoom" tabindex="0" role="button" aria-label="코트 도르 확대해서 보기"><rect x="${z0x}" y="${z0y}" width="${z1x-z0x}" height="${z1y-z0y}" rx="6" fill="transparent" stroke="#241e1a" stroke-width="1.3" stroke-dasharray="4 4"/><text class="wm-t" x="${z0x+4}" y="${z0y-5}" font-weight="700" fill="#241e1a">코트 도르 · 눌러서 확대 ⊕</text></g>`;
+    s+=`<text class="wm-t" x="8" y="16" font-weight="700">↖ 파리 약 300km</text>`;
+    s+=`<g transform="translate(338 22)"><path d="M0 -12 L5 4 L0 1 L-5 4Z" fill="#241e1a"/><text class="wm-t" x="0" y="16" text-anchor="middle" font-weight="700" fill="#241e1a">N</text></g>`;
+    const km=k/111*20; s+=`<g transform="translate(14 ${H-14})"><path d="M0 -4 V0 H${km} V-4" fill="none" stroke="#241e1a" stroke-width="1.5"/><text class="wm-t" x="${km+5}" y="1">20 km</text></g>`;
+  } else {
+    const ridge=[[47.36,5.00],[47.30,4.985],[47.23,4.945],[47.17,4.930],[47.12,4.925],[47.075,4.85],[47.03,4.815],[47.00,4.765],[46.96,4.738],[46.92,4.680],[46.89,4.62],[46.88,4.60]];
+    s+=`<path d="${wmPath(v,[[47.36,4.60]].concat(ridge))} Z" fill="url(#wmHatch)" stroke="none"/>`;
+    s+=`<path d="${wmPath(v,ridge)}" fill="none" stroke="#b9ab8c" stroke-width="1.4"/>`;
+    const [hx,hy]=P(47.15,4.70);s+=`<text class="wm-t" x="${hx}" y="${hy}" text-anchor="middle" font-weight="700" fill="#6c665b">오트 코트</text><text class="wm-t" x="${hx}" y="${hy+13}" text-anchor="middle">숲과 고원</text>`;
+    s+=river(RIVERS.saone);
+    const [px,py]=P(47.06,5.08);s+=`<text class="wm-t" x="${px}" y="${py}" text-anchor="middle">손 강 평야</text><text class="wm-t" x="${px}" y="${py+13}" text-anchor="middle">→ 동쪽</text>`;
+    const road=["dijon","gevrey","chambolle","vougeot","vosne","nuits","aloxe","beaune","pommard","volnay","meursault","puligny"].map(n=>GEO[n]).concat([[46.910,4.694]]);
+    s+=`<path d="${wmPath(v,STRIPS.nuits)}" fill="none" stroke="${REG.nuits.c}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity=".16"/><path d="${wmPath(v,STRIPS.beaune)}" fill="none" stroke="${REG.beaune.c}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity=".2"/>`;
+    s+=`<path d="${wmPath(v,road)}" fill="none" stroke="#8c2a3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s+=`<path d="${wmPath(v,[[46.910,4.694],[46.885,4.735],[46.8407,4.7171]])}" fill="none" stroke="#a59d8c" stroke-width="2" stroke-dasharray="4 5"/>`;
+    const [stx,sty]=P(46.910,4.694);s+=`<circle cx="${stx}" cy="${sty}" r="3" fill="#8c2a3a"/><text class="wm-t" x="${stx-6}" y="${sty+4}" text-anchor="end">상트네</text>`;
+    const rl=(r,a,b,anc)=>{const [x,y]=P(a,b);return `<text class="wm-reg" x="${x}" y="${y}" text-anchor="${anc}" fill="${REG[r].c}">${REG[r].fr}</text>`;};
+    s+=rl("nuits",47.20,5.02,"start")+rl("beaune",46.965,4.86,"start")+rl("chalon",46.812,4.615,"start");
+    s+=`<text class="wm-t" x="8" y="16" font-weight="700">↖ 샤블리 약 130km</text>`;
+    s+=`<text class="wm-t" x="352" y="${H-8}" text-anchor="end" font-weight="700">↓ 샬롱쉬르손 · 마코네</text>`;
+    s+=`<g transform="translate(338 22)"><path d="M0 -12 L5 4 L0 1 L-5 4Z" fill="#241e1a"/><text class="wm-t" x="0" y="16" text-anchor="middle" font-weight="700" fill="#241e1a">N</text></g>`;
+    const km=k/111*5; s+=`<g transform="translate(270 ${H-30})"><path d="M0 -4 V0 H${km} V-4" fill="none" stroke="#241e1a" stroke-width="1.5"/><text class="wm-t" x="${km+5}" y="1">5 km</text></g>`;
+  }
+  /* villages */
+  const LABEL_ALL={chablis:"R",dijon:"R",beaune:"R",mercurey:"L",pouilly:"L"};
+  const list=ORDER.filter(n=>key==="cote"?n!=="chablis"&&n!=="pouilly":true);
+  list.sort((a,b)=>(a===GD.k)-(b===GD.k));
+  list.forEach(n=>{
+    const [x,y]=P(GEO[n][0],GEO[n][1]);const on=n===GD.k;const vis=S&&S.visited&&S.visited[n];
+    const side=key==="cote"?ZSIDE[n]:LABEL_ALL[n]||(on?"R":null);
+    const r=key==="cote"?6:(on?6:4.5);
+    let t="";
+    if(side){const left=side==="L";const tx=left?x-r-5:x+r+5;t=`<text x="${tx}" y="${y+4}" text-anchor="${left?"end":"start"}">${V[n].ko}${vis?" ✓":""}</text>`;}
+    s+=`<g class="wm-v${on?" on":""}" data-wk="${n}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${V[n].ko} 위치 보기">
+      <circle class="hit" cx="${x}" cy="${y}" r="${key==="cote"?10:9}"/>
+      ${on?`<circle class="wm-ring" cx="${x}" cy="${y}" r="13"/>`:""}
+      <circle class="dot" cx="${x}" cy="${y}" r="${r}" fill="${on?"#ecb52a":vis?"#357a5b":"#fffaf0"}"/>${t}</g>`;
+  });
+  return s+`</svg>`;
+}
+function wmInfo(){
+  const n=GD.k; if(!n) return `<p class="wm-empty">지도나 아래 마을 이름을 눌러 보세요.</p>`;
+  const v=V[n],r=REG[V_REG[n]],tag=(typeof TAG!=="undefined"&&TAG[n])?TAG[n][0]:"";
+  const dD=Math.round(kmBetween(GEO[n],GEO.dijon)),dB=Math.round(kmBetween(GEO[n],GEO.beaune));
+  const dist=n==="dijon"?`본에서 약 ${dB}km`:n==="beaune"?`디종에서 약 ${dD}km`:`디종에서 약 ${dD}km · 본에서 약 ${dB}km`;
+  const vis=S&&S.visited&&S.visited[n];
+  return `<div class="wm-info"><div class="hd">${icon(v.icon)}<div><small>${v.fr}</small><b>${v.ko}${vis?' <span style="font-size:13px;color:var(--glaze)">✓ 방문함</span>':""}</b><span class="rg" style="background:${r.c}">${r.ko}</span></div></div>
+   ${tag?`<p>${tag}</p>`:""}<p class="dist">${dist} (직선거리)</p><p style="font-size:12.5px;color:#4a443c">${r.d}</p>
+   <div class="row"><a class="mapbtn" href="${gmap(v.fr+" Bourgogne France")}" target="_blank" rel="noopener">${PIN}Google 지도에서 보기</a></div></div>`;
+}
+function guideMapHTML(){
+  const regs=["chablis","nuits","beaune","chalon","macon","chatillon"];
+  return `<div class="wm-view" role="group" aria-label="지도 범위">
+     <button data-wv="all" aria-pressed="${GD.view==="all"}">부르고뉴 전체</button>
+     <button data-wv="cote" aria-pressed="${GD.view==="cote"}">코트 도르 확대</button></div>
+   <div class="wm-card">${wmSVG()}</div>
+   <div class="wm-legend">${regs.map(r=>`<span><i style="background:${REG[r].c}"></i>${REG[r].ko}</span>`).join("")}<span>· 그랑크뤼 길(D974)은 빨간 선</span></div>
+   <div id="wmInfo">${wmInfo()}</div>
+   <div class="wm-chips" role="group" aria-label="마을 고르기">${ORDER.map(n=>`<button data-wk="${n}" aria-pressed="${n===GD.k}"><i style="background:${REG[V_REG[n]].c}"></i>${V[n].ko}${S&&S.visited&&S.visited[n]?'<span class="vis">✓</span>':""}</button>`).join("")}</div>
+   <p class="gd-note">BIVB 와인 지도를 단순하게 다시 그린 안내용 지도예요. 정확한 길 찾기는 Google 지도를 이용하세요.</p>`;
+}
+function drawGuide(){
+  document.querySelectorAll("#guide .gd-seg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.g===GD.tab));
+  $("gdInfo").hidden=GD.tab!=="info"; $("gdMap").hidden=GD.tab!=="map";
+  if(GD.tab==="info"){ if(!$("gdInfo").innerHTML) $("gdInfo").innerHTML=guideInfoHTML(); }
+  else $("gdMap").innerHTML=guideMapHTML();
+  $("gdGo").textContent=GD.mode==="first"?"여행 시작하기":GD.mode==="back"?"마을로 돌아가기":"게임으로 돌아가기";
+}
+function wmSelect(n){
+  GD.k=n; const cote=["chablis","pouilly"].indexOf(n)<0&&n!=="mercurey";
+  GD.view=cote?"cote":"all"; drawGuide();
+  const info=$("wmInfo"); info&&info.scrollIntoView&&info.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function openGuide(tab,k,mode){
+  GD.tab=tab||"info"; GD.mode=mode||"view"; GD.ret=document.activeElement;
+  if(k){GD.k=k;GD.view=(k==="chablis"||k==="pouilly"||k==="mercurey")?"all":"cote";}
+  $("guide").hidden=false; drawGuide(); $("gdBody").scrollTop=0; $("gdClose").focus();
+}
+function closeGuide(){
+  $("guide").hidden=true;
+  if(GD.mode==="first"){ S.guided=true; save(); }
+  if(GD.ret&&GD.ret.focus&&document.body.contains(GD.ret)) GD.ret.focus();
+}
+$("gdClose").onclick=closeGuide; $("gdGo").onclick=closeGuide;
+document.querySelectorAll("#guide .gd-seg button").forEach(b=>b.onclick=()=>{GD.tab=b.dataset.g;drawGuide();$("gdBody").scrollTop=0;});
+$("guide").addEventListener("click",e=>{
+  const w=e.target.closest("[data-wk]"); if(w){wmSelect(w.dataset.wk);return;}
+  const vv=e.target.closest("[data-wv]"); if(vv){GD.view=vv.dataset.wv;drawGuide();return;}
+  if(e.target.closest("#wmZoom")){GD.view="cote";drawGuide();return;}
+  if(e.target.closest("#gdToMap")){GD.tab="map";drawGuide();$("gdBody").scrollTop=0;}
+});
+$("guide").addEventListener("keydown",e=>{
+  if(e.key==="Escape"){e.stopPropagation();closeGuide();return;}
+  if(e.key!=="Enter"&&e.key!==" ") return;
+  const w=e.target.closest("g[data-wk]"); if(w){e.preventDefault();wmSelect(w.dataset.wk);const g=document.querySelector(`#guide g[data-wk="${w.dataset.wk}"]`);g&&g.focus();return;}
+  if(e.target.closest("#wmZoom")){e.preventDefault();GD.view="cote";drawGuide();}
+});
+/* entry points from the rest of the game */
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-gk]"); if(g){e.preventDefault();openGuide("map",g.dataset.gk,"back");return;}
+  const o=e.target.closest("[data-guide]"); if(o){e.preventDefault();openGuide(o.dataset.guide||"info",null,"view");}
+});
+const MAPICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function wineMapLink(k){return `<button class="gdlink" data-gk="${k}">${MAPICON}와인 지도에서 위치 보기</button>`;}
+document.querySelectorAll("[data-ic]").forEach(el=>el.innerHTML=icon(el.dataset.ic));
+
+function start(d){
+  let stored=null; try{stored=JSON.parse(localStorage.getItem("bgpass_m")||"null");}catch(e){}
+  load(d&&d.month!==undefined?d:stored);
+  $("seal").innerHTML=icon("roof"); drawYear(); drawOb();
+  if(S.started){ $("splash").hidden=true; }
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>

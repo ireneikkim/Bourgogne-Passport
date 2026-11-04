@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 120 120" aria-label="Chambolle-Musigny 스탬프">
+   <defs><path id="pxttlhb" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0"/>
+   <filter id="fpxttlhb" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.5490196078431373 0 0 0 0 0.16470588235294117 0 0 0 0 0.22745098039215686 -0.3 -0.59 -0.11 1 0"/></filter></defs>
+   <circle cx="60" cy="60" r="55" fill="none" stroke="#8c2a3a" stroke-width="3.5"/>
+   <circle cx="60" cy="60" r="47" fill="none" stroke="#8c2a3a" stroke-width="1.2"/>
+   <text font-family="Noto Sans KR" font-size="9" font-weight="700" fill="#8c2a3a" letter-spacing="2"><textPath href="#pxttlhb" startOffset="0">BOURGOGNE · CÔTE D'OR · CLIMATS ·</textPath></text>
+   <svg x="42" y="18" width="36" height="36" viewBox="0 0 64 64" filter="url(#fpxttlhb)"><ellipse cx="32" cy="18" rx="8" ry="12" fill="#c25b7a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(0 32 30)"/><ellipse cx="32" cy="18" rx="8" ry="12" fill="#c25b7a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(72 32 30)"/><ellipse cx="32" cy="18" rx="8" ry="12" fill="#c25b7a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(144 32 30)"/><ellipse cx="32" cy="18" rx="8" ry="12" fill="#c25b7a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(216 32 30)"/><ellipse cx="32" cy="18" rx="8" ry="12" fill="#c25b7a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(288 32 30)"/><circle cx="32" cy="30" r="6" fill="#ecb52a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 44 V60 M32 52 q-8 -4 -12 -2" stroke="#357a5b" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+   <text x="60" y="70" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="600" font-size="9.2" fill="#8c2a3a">Chambolle-Musigny</text>
+   <text x="60" y="84" text-anchor="middle" font-family="Noto Sans KR" font-size="9.5" font-weight="700" fill="#8c2a3a">BOURGOGNE</text>
+  </svg>

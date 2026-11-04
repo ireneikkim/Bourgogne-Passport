@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<path d="M24 58 V30 C24 22 28 20 28 14 V4 h8 V14 C36 20 40 22 40 30 V58Z" fill="#5a1d2a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="25" y="34" width="14" height="14" fill="#fffaf0" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="32" y="44.5" text-anchor="middle" font-size="9" font-weight="700" font-family="Cormorant Garamond" fill="#8c2a3a">P</text><path d="M44 46 H56 C56 54 54 56 50 56 C46 56 44 54 44 46Z" fill="#8c2a3a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

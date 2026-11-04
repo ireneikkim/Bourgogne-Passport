@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<title>Grands Jours de Bourgogne</title>
+<path d="M4 14 H20 C20 30 17 34 12 34 C7 34 4 30 4 14Z" fill="#fffaf0" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M4.4 28.6 H19.6 C19 30 16 33 12 33 C8 33 5 30 4.4 28.6Z" fill="#8c2a3a"/>
+<path d="M12 34 V50 M6 52 H18" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M24 14 H40 C40 30 37 34 32 34 C27 34 24 30 24 14Z" fill="#fffaf0" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M24.4 24.1 H39.6 C39 30 36 33 32 33 C28 33 25 30 24.4 24.1Z" fill="#8c2a3a"/>
+<path d="M32 34 V50 M26 52 H38" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M44 14 H60 C60 30 57 34 52 34 C47 34 44 30 44 14Z" fill="#fffaf0" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M44.4 18.700000000000003 H59.6 C59 30 56 33 52 33 C48 33 45 30 44.4 18.700000000000003Z" fill="#8c2a3a"/>
+<path d="M52 34 V50 M46 52 H58" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<path d="M8 44 L40 12 L56 30 L24 58Z" fill="#f0d46a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 12 L56 30" stroke="#c9a24a" stroke-width="6"/><path d="M40 12 L56 30" stroke="#241e1a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="30" cy="34" r="1.4" fill="#d6b44a"/><circle cx="24" cy="42" r="1.4" fill="#d6b44a"/><circle cx="38" cy="28" r="1.4" fill="#d6b44a"/><circle cx="34" cy="44" r="1.4" fill="#d6b44a"/><circle cx="42" cy="36" r="1.4" fill="#d6b44a"/><text x="34" y="54" font-family="Noto Sans KR" font-weight="700" font-size="7" fill="#241e1a" transform="rotate(-45 34 54)">PARMA</text>
+</svg>

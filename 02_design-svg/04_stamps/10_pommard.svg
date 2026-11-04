@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 120 120" aria-label="Pommard 스탬프">
+   <defs><path id="pprrld9" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0"/>
+   <filter id="fpprrld9" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.35294117647058826 0 0 0 0 0.11372549019607843 0 0 0 0 0.16470588235294117 -0.3 -0.59 -0.11 1 0"/></filter></defs>
+   <circle cx="60" cy="60" r="55" fill="none" stroke="#5a1d2a" stroke-width="3.5"/>
+   <circle cx="60" cy="60" r="47" fill="none" stroke="#5a1d2a" stroke-width="1.2"/>
+   <text font-family="Noto Sans KR" font-size="9" font-weight="700" fill="#5a1d2a" letter-spacing="2"><textPath href="#pprrld9" startOffset="0">BOURGOGNE · CÔTE D'OR · CLIMATS ·</textPath></text>
+   <svg x="42" y="18" width="36" height="36" viewBox="0 0 64 64" filter="url(#fpprrld9)"><path d="M24 58 V30 C24 22 28 20 28 14 V4 h8 V14 C36 20 40 22 40 30 V58Z" fill="#5a1d2a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="25" y="34" width="14" height="14" fill="#fffaf0" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="32" y="44.5" text-anchor="middle" font-size="9" font-weight="700" font-family="Cormorant Garamond" fill="#8c2a3a">P</text><path d="M44 46 H56 C56 54 54 56 50 56 C46 56 44 54 44 46Z" fill="#8c2a3a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+   <text x="60" y="70" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="600" font-size="14" fill="#5a1d2a">Pommard</text>
+   <text x="60" y="84" text-anchor="middle" font-family="Noto Sans KR" font-size="9.5" font-weight="700" fill="#5a1d2a">BOURGOGNE</text>
+  </svg>

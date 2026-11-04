@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 120 120" aria-label="La Paulée 스탬프">
+   <defs><path id="pav90g4" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0"/>
+   <filter id="fpav90g4" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.5490196078431373 0 0 0 0 0.16470588235294117 0 0 0 0 0.22745098039215686 -0.3 -0.59 -0.11 1 0"/></filter></defs>
+   <circle cx="60" cy="60" r="55" fill="none" stroke="#8c2a3a" stroke-width="3.5"/>
+   <circle cx="60" cy="60" r="47" fill="none" stroke="#8c2a3a" stroke-width="1.2"/>
+   <text font-family="Noto Sans KR" font-size="9" font-weight="700" fill="#8c2a3a" letter-spacing="2"><textPath href="#pav90g4" startOffset="0">BOURGOGNE · CÔTE D'OR · CLIMATS ·</textPath></text>
+   <svg x="42" y="18" width="36" height="36" viewBox="0 0 64 64" filter="url(#fpav90g4)"><path d="M6 54 H58" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 54 V26 C14 20 18 18 18 12 V4 h6 V12 C24 18 28 20 28 26 V54Z" fill="#8c2a3a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="15" y="32" width="12" height="10" fill="#fffaf0"/><path d="M34 54 V28 C34 22 38 20 38 14 V6 h6 V14 C44 20 48 22 48 28 V54Z" fill="#357a5b" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="35" y="34" width="12" height="10" fill="#fffaf0"/><path d="M50 36 H60 C60 44 58 46 55 46 C52 46 50 44 50 36Z M55 46 V54" fill="#f6e7a4" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+   <text x="60" y="70" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-weight="600" font-size="14" fill="#8c2a3a">La Paulée</text>
+   <text x="60" y="84" text-anchor="middle" font-family="Noto Sans KR" font-size="9.5" font-weight="700" fill="#8c2a3a">뫼르소 · 11월</text>
+  </svg>

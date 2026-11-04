@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<title>Vosne-Romanée · 본로마네</title>
+<path d="M2 58 Q32 40 62 58Z" fill="#357a5b" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M10 54 l6 -4 M22 50 l6 -4 M40 48 l6 4 M52 52 l6 4" stroke="#bcd2a0" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M28 50 V22 H20 V14 H28 V6 H36 V14 H44 V22 H36 V50Z" fill="#d8d2c4" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

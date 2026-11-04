@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<path d="M8 58 V30 H18 V58 M46 58 V30 H56 V58" fill="#d8d2c4" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 34 C18 18 46 18 46 34" fill="none" stroke="#241e1a" stroke-width="6"/><path d="M18 34 C18 18 46 18 46 34" fill="none" stroke="#d8d2c4" stroke-width="3"/><rect x="20" y="8" width="24" height="9" fill="#fffaf0" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><text x="32" y="15" text-anchor="middle" font-size="5" font-weight="700" font-family="Noto Sans KR" fill="#241e1a">MONTRACHET</text><path d="M24 58 V44 h16 V58" fill="#c7cf6a" stroke="#241e1a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
