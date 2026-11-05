@@ -491,7 +491,7 @@ button.m:focus-visible{outline:3px solid var(--ochre);outline-offset:1px}
   <section id="paneMap" class="mapcard">
     <h3>ROUTE DES GRANDS CRUS · 마을을 눌러 이번 달 여행지로 고르세요</h3>
     <svg class="map" id="map" viewBox="0 0 380 776" role="group" aria-label="부르고뉴 지도"></svg>
-    <p class="hint" id="hint">마을은 15곳, 여행은 12번. 어디를 갈지 골라 보세요.</p>
+    <p class="hint" id="hint">마을은 15곳, 한 달에 두 곳까지. 15곳을 모두 모아 보세요.</p>
   </section>
   <button class="gdcard" data-guide="map"><span class="ic" data-ic="climats"></span><div><b>부르고뉴 와인 지도 · 여행 안내</b><span>마을 위치, 날씨, 지형, 등급을 한눈에</span></div></button>
 
@@ -1025,7 +1025,7 @@ function render(){
     $("season").innerHTML=`<em>${MONTHS[S.month]}</em> · ${se[0]} — ${se[1]}`;
     if(ev){$("evIcon").innerHTML=icon(ev.icon);$("evTitle").textContent=ev.title;$("evDesc").textContent=ev.desc;$("eventBanner").classList.add("on");}
     else $("eventBanner").classList.remove("on");
-    $("hint").textContent=`남은 여행 ${12-usedN()}번 · 한 달에 한 곳. 위 달력에서 여행할 달을 고를 수 있어요. ${ev?'이번 달은 행사 참가도 가능해요.':''}`;
+    $("hint").textContent=`남은 달 ${12-usedN()}개 · 한 달에 두 곳까지 갈 수 있어요${(S.mv||{})[S.month]?' · '+MONTHS[S.month]+'에 한 곳 더 갈 수 있어요':''}. 위 달력에서 여행할 달을 고를 수 있어요. ${ev?'이번 달은 행사 참가도 가능해요.':''}`;
   }
   drawMap();
   // passport
@@ -1102,16 +1102,24 @@ function openVillage(k){
   $("cx").onclick=()=>{ $("veil").classList.remove("on"); };
   $("cont").onclick=()=>{
     S.visited[k]=true; S.dishes=(S.dishes||[]).concat(v.dish); addStamp(v.fr,MONTHS[S.month],v.ink,v.icon); logIt(`${v.ko} 방문 — 스탬프 획득 · ${v.food.opts[v.food.a].split(" (")[0]}`);
-    stampScene(v.fr,MONTHS[S.month],v.ink,`${v.ko} 스탬프를 받았어요.`);
-    advance();
+    S.mv=S.mv||{}; S.mv[S.month]=(S.mv[S.month]||0)+1;
+    const left=ORDER.filter(x=>!S.visited[x]).length;
+    const all=left?"":`<p class="story" style="text-align:center"><strong>15개 마을 스탬프를 모두 모았어요!</strong></p>`;
+    if(S.mv[S.month]<2&&left>0){
+      stampScene(v.fr,MONTHS[S.month],v.ink,`${v.ko} 스탬프를 받았어요.`,`<p class="story" style="text-align:center">${MONTHS[S.month]}에 한 곳 더 갈 수 있어요. 아직 못 간 마을이 ${left}곳 남았어요.</p>`,null,true);
+    } else {
+      const mo=MONTHS[S.month]; advance();
+      stampScene(v.fr,mo,v.ink,`${v.ko} 스탬프를 받았어요.`,all);
+    }
   };
 }
 
-function stampScene(label,sub,ink,msg,extra,ic){
+function stampScene(label,sub,ink,msg,extra,ic,more){
   openSheet(`<div class="kicker">Tampon</div><h2 id="shTitle">${msg}</h2>
    <div class="stampbig">${stampSVG(label,sub,ink,-6,ic||S.stamps.length&&S.stamps[S.stamps.length-1].ic)}</div>${extra||""}
-   <div class="row"><button class="btn" id="ok">${S.done?'여행 마무리하기':'다음 달로'}</button></div>`);
+   <div class="row">${more?'<button class="btn ghost" id="nextm">다음 달로</button><button class="btn" id="ok">이번 달 한 곳 더</button>':`<button class="btn" id="ok">${S.done?'여행 마무리하기':'다음 달로'}</button>`}</div>`);
   $("ok").onclick=()=>{ closeSheet(); if(S.done) showTab("pass"); };
+  if(more) $("nextm").onclick=()=>{ advance(); closeSheet(); if(S.done) showTab("pass"); };
 }
 
 /* ---------- events ---------- */
@@ -1724,6 +1732,7 @@ $("cal").addEventListener("click",e=>{
   const i=+b.dataset.mo;
   if(S.used[i]){const l=S.log.find(x=>x.m===MONTHS[i]);$("hint").textContent=`${MONTHS[i]}은 이미 여행했어요${l?" · "+l.t:""}`;return;}
   if(i===S.month) return;
+  if((S.mv||{})[S.month]&&!S.used[S.month]){S.used[S.month]=true;if(usedN()>=12){S.done=true;render();return;}}
   S.month=i; render();
   const n=document.querySelector(`#cal [data-mo="${i}"]`); n&&n.focus();
 });

@@ -541,7 +541,7 @@ body{grid-template-rows:minmax(0,1fr)}
       <div class="seal" id="seal"></div>
       <small>Passeport des Climats</small>
       <h1>부르고뉴<br>와인 여권</h1>
-      <p>1년 동안 12번, 그랑크뤼 길을 따라<br>마을과 축제와 식탁을 여행해요.</p>
+      <p>1년 12달, 그랑크뤼 길을 따라<br>마을과 축제와 식탁을 여행해요.</p>
       <div class="dots" id="obDots"></div>
       <div class="ob" id="ob"></div>
       <button class="btn red wide" id="obNext">다음</button>
@@ -1120,7 +1120,7 @@ function render(){
     $("season").innerHTML=`<em>${MONTHS[S.month]}</em> · ${se[0]} — ${se[1]}`;
     if(ev){$("evIcon").innerHTML=icon(ev.icon);$("evTitle").textContent=ev.title;$("evDesc").textContent=ev.desc;$("eventBanner").classList.add("on");}
     else $("eventBanner").classList.remove("on");
-    $("hint").textContent=`마을을 눌러 ${MONTHS[S.month]} 여행지를 고르세요 · 남은 여행 ${12-usedN()}번 · 위 달력에서 다른 달을 고를 수 있어요`;
+    $("hint").textContent=`${(S.mv||{})[S.month]?MONTHS[S.month]+"에 한 곳 더 갈 수 있어요":"마을을 눌러 "+MONTHS[S.month]+" 여행지를 고르세요"} · 한 달에 두 곳까지 · 남은 달 ${12-usedN()}개 · 위 달력에서 다른 달을 고를 수 있어요`;
   }
   drawMap();
   // passport
@@ -1197,16 +1197,24 @@ function openVillage(k){
   $("cx").onclick=()=>{ $("veil").classList.remove("on"); };
   $("cont").onclick=()=>{
     S.visited[k]=true; S.dishes=(S.dishes||[]).concat(v.dish); addStamp(v.fr,MONTHS[S.month],v.ink,v.icon); logIt(`${v.ko} 방문 — 스탬프 획득 · ${v.food.opts[v.food.a].split(" (")[0]}`);
-    stampScene(v.fr,MONTHS[S.month],v.ink,`${v.ko} 스탬프를 받았어요.`);
-    advance();
+    S.mv=S.mv||{}; S.mv[S.month]=(S.mv[S.month]||0)+1;
+    const left=ORDER.filter(x=>!S.visited[x]).length;
+    const all=left?"":`<p class="story" style="text-align:center"><strong>15개 마을 스탬프를 모두 모았어요!</strong></p>`;
+    if(S.mv[S.month]<2&&left>0){
+      stampScene(v.fr,MONTHS[S.month],v.ink,`${v.ko} 스탬프를 받았어요.`,`<p class="story" style="text-align:center">${MONTHS[S.month]}에 한 곳 더 갈 수 있어요. 아직 못 간 마을이 ${left}곳 남았어요.</p>`,null,true);
+    } else {
+      const mo=MONTHS[S.month]; advance();
+      stampScene(v.fr,mo,v.ink,`${v.ko} 스탬프를 받았어요.`,all);
+    }
   };
 }
 
-function stampScene(label,sub,ink,msg,extra,ic){
+function stampScene(label,sub,ink,msg,extra,ic,more){
   openSheet(`<div class="kicker">Tampon</div><h2 id="shTitle">${msg}</h2>
    <div class="stampbig">${stampSVG(label,sub,ink,-6,ic||S.stamps.length&&S.stamps[S.stamps.length-1].ic)}</div>${extra||""}
-   <div class="row"><button class="btn" id="ok">${S.done?'여행 마무리하기':'다음 달로'}</button></div>`);
+   <div class="row">${more?'<button class="btn ghost" id="nextm">다음 달로</button><button class="btn" id="ok">이번 달 한 곳 더</button>':`<button class="btn" id="ok">${S.done?'여행 마무리하기':'다음 달로'}</button>`}</div>`);
   $("ok").onclick=()=>{ closeSheet(); if(S.done) showTab("pass"); };
+  if(more) $("nextm").onclick=()=>{ advance(); closeSheet(); if(S.done) showTab("pass"); };
 }
 
 /* ---------- events ---------- */
@@ -1366,7 +1374,7 @@ const YEAR=[
 ];
 function drawYear(){ $("year").innerHTML=YEAR.map(([ic,d,ko,fr,p,soon])=>`<li>${icon(ic)}<div><span class="d">${d}</span>${soon?'<span class="soon">곧</span>':''}<b>${ko}</b><i>${fr}</i><p>${p}</p></div></li>`).join(""); }
 const OB=[
- [["roof","1년, 12번의 여행","한 달에 한 곳씩 마을을 골라 여권에 스탬프를 모아요."],["chardonnay","15개 와인 마을","샤블리부터 마코네까지. 여행은 12번뿐이니 어디로 갈지 골라요."]],
+ [["roof","1년, 12달의 여행","한 달에 한두 곳씩 마을을 골라 여권에 스탬프를 모아요."],["chardonnay","15개 와인 마을","샤블리부터 마코네까지. 한 달에 두 곳까지 갈 수 있어서 15곳을 모두 모을 수 있어요."]],
  [["escargot","현지 식탁 페어링","에스카르고, 에푸아스 같은 요리 중 마을 와인과 어울리는 것을 맞혀요."],["epoisses","내 식탁 컬렉션","맞힌 요리가 식탁에 하나씩 올라가요."]],
  [["stvincent","그 달에만 열리는 축제","생 뱅상 행렬, 수확, 클로 드 부조 음악회에 참가해요."],["barrel","오스피스 드 본 경매","11월엔 촛불 경매에 직접 입찰해 보세요."]]
 ];
@@ -1841,6 +1849,7 @@ $("cal").addEventListener("click",e=>{
   const i=+b.dataset.mo;
   if(S.used[i]){const l=S.log.find(x=>x.m===MONTHS[i]);$("hint").textContent=`${MONTHS[i]}은 이미 여행했어요${l?" · "+l.t:""}`;return;}
   if(i===S.month) return;
+  if((S.mv||{})[S.month]&&!S.used[S.month]){S.used[S.month]=true;if(usedN()>=12){S.done=true;render();return;}}
   S.month=i; render();
   const n=document.querySelector(`#cal [data-mo="${i}"]`); n&&n.focus();
 });
