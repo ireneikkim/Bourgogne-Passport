@@ -17,6 +17,7 @@
 11_restaurant_icons 미슐랭 1·2·3스타 셰프 모자
 12_guide_scenes 첫 화면 안내 카드 장면 (360x240, 미리보기 00_contact-sheet.png)
                 main_ 기본 안내 8장 (6장 등급 4가지, 7장 계절 4가지 변형 포함)
+                trip_ 부르고뉴 가는 길 4 (인천 출발 · 유럽 속 프랑스 · 프랑스 속 부르고뉴 · 도착)
                 cities_ 주요 도시 6 · know_ 꼭 알아야 할 것 6 · taste_ 꼭 맛볼 특산품 7
                 파일 이름 뒤쪽 키가 엑셀 시트의 키와 같아요 (예: taste_1_mustard → taste_mustard)
 13_wine_map    BIVB 지도를 단순화한 와인 지도 (부르고뉴 전체 / 코트 도르 확대)
