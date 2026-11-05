@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 452"><rect width="100%" height="100%" fill="#f8f4ea"/><style>.wm-t{font-family:"Noto Sans KR",sans-serif;font-size:10px;fill:#6c665b}.wm-city{font-family:"Noto Sans KR",sans-serif;font-size:10.5px;font-weight:700;fill:#5d574d}.wm-reg{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:13px}.wm-v .hit{fill:transparent}.wm-v .dot{stroke:#241e1a;stroke-width:1.6}.wm-v text{font-family:"Noto Sans KR",sans-serif;font-size:11px;font-weight:700;fill:#241e1a;paint-order:stroke;stroke:#f8f4ea;stroke-width:3px;stroke-linejoin:round}.wm-v.on text{font-size:13px;fill:#8c2a3a}.wm-ring{fill:none;stroke:#8c2a3a;stroke-width:2.2}</style><defs><pattern id="wmHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="7" stroke="#cdbf9f" stroke-width="2"></line></pattern></defs><path d="M12.0 0.0 L29.1 22.6 L39.1 38.2 L42.9 62.8 L36.0 93.0 L29.1 123.2 L25.7 163.4" fill="none" stroke="#7fa7b0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"></path><path d="M66.9 0.0 L70.3 17.6 L78.0 34.2 L97.7 57.8 L120.0 82.9 L137.1 113.1" fill="none" stroke="#7fa7b0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"></path><path d="M360.0 138.2 L349.7 191.0 L329.1 213.7 L308.6 238.8 L298.3 251.4 L286.3 263.9 L270.9 276.5 L259.7 293.8 L265.7 319.2 L268.3 348.6 L262.3 377.0 L255.4 413.0 L248.6 452.5" fill="none" stroke="#7fa7b0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"></path><text class="wm-t" x="29.999999999999993" y="87.97653958944316" text-anchor="end" font-style="italic">욘 강</text><text class="wm-t" x="282.2857142857143" y="339.3380812735655" font-style="italic">손 강</text><path d="M284.6 165.9 L277.1 181.9 L275.0 192.1 L275.5 198.8 L274.2 204.3 L268.3 218.7" fill="none" stroke="#8c2a3a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".38"></path><path d="M264.9 219.9 L259.7 222.8 L255.4 232.3 L247.9 236.7 L243.5 244.4 L240.4 252.2 L230.4 261.4 L218.6 267.7" fill="none" stroke="#c99418" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".38"></path><path d="M237.4 267.7 L234.4 278.8 L239.1 294.1 L228.0 311.7" fill="none" stroke="#357a5b" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".38"></path><path d="M264.0 349.4 L250.3 372.0 L243.4 394.6 L239.3 418.7 L234.9 429.8" fill="none" stroke="#b5823a" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity=".38"></path><ellipse cx="80.8685714285714" cy="34.009216589861964" rx="20" ry="13" fill="#6f9a4a" opacity=".35"></ellipse><circle cx="209.14285714285717" cy="22.622538751571863" r="10" fill="#9a8f73" opacity=".35"></circle><text class="wm-reg" x="77.1428571428571" y="52.7859237536659" text-anchor="middle" fill="#6f9a4a">Chablis</text><text class="wm-reg" x="209.14285714285717" y="12.568077084207186" text-anchor="middle" fill="#9a8f73">Châtillonnais</text><text class="wm-reg" x="289.7142857142857" y="196.06200251361568" text-anchor="start" fill="#8c2a3a">Côte de Nuits</text><text class="wm-reg" x="270.8571428571428" y="246.33431085044086" text-anchor="start" fill="#c99418">Côte de Beaune</text><text class="wm-reg" x="221.14285714285705" y="299.12023460410677" text-anchor="end" fill="#357a5b">Côte Chalonnaise</text><text class="wm-reg" x="231.42857142857142" y="384.5831587767074" text-anchor="end" fill="#b5823a">Mâconnais</text><rect x="33.70000000000001" y="34.70695433598685" width="7" height="7" fill="#fff" stroke="#5d574d" stroke-width="1.5"></rect><text class="wm-city" x="30.20000000000001" y="42.20695433598685" text-anchor="end">오세르</text><rect x="254.32857142857137" y="290.34164222874" width="7" height="7" fill="#fff" stroke="#5d574d" stroke-width="1.5"></rect><text class="wm-city" x="264.82857142857137" y="307.84164222874" text-anchor="start">샬롱쉬르손</text><rect x="249.87142857142857" y="409.4870129870131" width="7" height="7" fill="#fff" stroke="#5d574d" stroke-width="1.5"></rect><text class="wm-city" x="260.37142857142857" y="416.9870129870131" text-anchor="start">마콩</text><g class="wm-zoom" id="wmZoom"><rect x="214.28571428571422" y="148.303309593633" width="102.85714285714289" height="140.76246334310906" rx="6" fill="transparent" stroke="#241e1a" stroke-width="1.3" stroke-dasharray="4 4"></rect><text class="wm-t" x="218.28571428571422" y="143.303309593633" font-weight="700" fill="#241e1a">코트 도르 · 눌러서 확대 ⊕</text></g><text class="wm-t" x="8" y="16" font-weight="700">↖ 파리 약 300km</text><g transform="translate(338 22)"><path d="M0 -12 L5 4 L0 1 L-5 4Z" fill="#241e1a"></path><text class="wm-t" x="0" y="16" text-anchor="middle" font-weight="700" fill="#241e1a">N</text></g><g transform="translate(14 438)"><path d="M0 -4 V0 H45.29036787101303 V-4" fill="none" stroke="#241e1a" stroke-width="1.5"></path><text class="wm-t" x="50.29036787101303" y="1">20 km</text></g><g class="wm-v" data-wk="chablis">
+      <circle class="hit" cx="76.8685714285714" cy="34.009216589861964" r="9"></circle>
+      
+      <circle class="dot" cx="76.8685714285714" cy="34.009216589861964" r="4.5" fill="#fffaf0"></circle><text x="86.3685714285714" y="38.009216589861964" text-anchor="start">샤블리</text></g><g class="wm-v" data-wk="dijon">
+      <circle class="hit" cx="289.9714285714286" cy="157.85504817762884" r="9"></circle>
+      
+      <circle class="dot" cx="289.9714285714286" cy="157.85504817762884" r="4.5" fill="#fffaf0"></circle><text x="299.4714285714286" y="161.85504817762884" text-anchor="start">디종</text></g><g class="wm-v" data-wk="gevrey">
+      <circle class="hit" cx="277.1485714285715" cy="181.88521156263207" r="9"></circle>
+      
+      <circle class="dot" cx="277.1485714285715" cy="181.88521156263207" r="4.5" fill="#fffaf0"></circle></g><g class="wm-v" data-wk="chambolle">
+      <circle class="hit" cx="274.9542857142857" cy="192.14076246334358" r="9"></circle>
+      
+      <circle class="dot" cx="274.9542857142857" cy="192.14076246334358" r="4.5" fill="#fffaf0"></circle></g><g class="wm-v" data-wk="vougeot">
+      <circle class="hit" cx="276.36" cy="194.9308755760371" r="9"></circle>
+      
+      <circle class="dot" cx="276.36" cy="194.9308755760371" r="4.5" fill="#fffaf0"></circle></g><g class="wm-v" data-wk="vosne">
+      <circle class="hit" cx="275.48571428571427" cy="198.776707163805" r="9"></circle>
+      
+      <circle class="dot" cx="275.48571428571427" cy="198.776707163805" r="4.5" fill="#fffaf0"></circle></g><g class="wm-v" data-wk="nuits">
+      <circle class="hit" cx="274.19999999999993" cy="204.30666108085532" r="9"></circle>
+      
+      <circle class="dot" cx="274.19999999999993" cy="204.30666108085532" r="4.5" fill="#fffaf0"></circle></g><g class="wm-v" data-wk="aloxe">
+      <circle class="hit" cx="259.7485714285713" cy="222.80687054880647" r="9"></circle>
+      
+      <circle class="dot" cx="259.7485714285713" cy="222.80687054880647" r="4.5" fill="#fffaf0"></circle></g><g class="wm-v" data-wk="beaune">
+      <circle class="hit" cx="255.42857142857136" cy="232.25806451612888" r="9"></circle>
+      
+      <circle class="dot" cx="255.42857142857136" cy="232.25806451612888" r="4.5" fill="#fffaf0"></circle><text x="264.92857142857133" y="236.25806451612888" text-anchor="start">본</text></g><g class="wm-v" data-wk="pommard">
+      <circle class="hit" cx="247.85142857142853" cy="236.7071638039391" r="9"></circle>
+      
+      <circle class="dot" cx="247.85142857142853" cy="236.7071638039391" r="4.5" fill="#fffaf0"></circle></g><g class="wm-v" data-wk="volnay">
+      <circle class="hit" cx="244.5085714285714" cy="238.84373690825362" r="9"></circle>
+      
+      <circle class="dot" cx="244.5085714285714" cy="238.84373690825362" r="4.5" fill="#fffaf0"></circle></g><g class="wm-v" data-wk="meursault">
+      <circle class="hit" cx="243.47999999999993" cy="244.42396313364063" r="9"></circle>
+      
+      <circle class="dot" cx="243.47999999999993" cy="244.42396313364063" r="4.5" fill="#fffaf0"></circle></g><g class="wm-v" data-wk="puligny">
+      <circle class="hit" cx="240.4457142857143" cy="252.2161709258499" r="9"></circle>
+      
+      <circle class="dot" cx="240.4457142857143" cy="252.2161709258499" r="4.5" fill="#fffaf0"></circle></g><g class="wm-v" data-wk="mercurey">
+      <circle class="hit" cx="234.36000000000004" cy="278.835358190198" r="9"></circle>
+      
+      <circle class="dot" cx="234.36000000000004" cy="278.835358190198" r="4.5" fill="#fffaf0"></circle><text x="224.86000000000004" y="282.835358190198" text-anchor="end">메르퀴레</text></g><g class="wm-v" data-wk="pouilly">
+      <circle class="hit" cx="239.31428571428577" cy="418.6929199832428" r="9"></circle>
+      
+      <circle class="dot" cx="239.31428571428577" cy="418.6929199832428" r="4.5" fill="#fffaf0"></circle><text x="229.81428571428577" y="422.6929199832428" text-anchor="end">푸이퓌세</text></g></svg>
