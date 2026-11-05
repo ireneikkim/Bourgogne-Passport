@@ -1130,7 +1130,7 @@ function stampScene(label,sub,ink,msg,extra,ic,more){
 }
 
 /* ---------- events ---------- */
-$("evGo").onclick=()=>{ const ev=EVENTS[S.month]; if(!ev) return; ({stv,gj,mv,harv,tg})[ev.id](); };
+$("evGo").onclick=()=>{ const ev=EVENTS[S.month]; if(!ev) return; ({stv,gj,mv,harv,tg})[ev.id](); const rows=$("sheet").querySelectorAll(".row"),r=rows[rows.length-1]; if(r&&!$("cx")){ r.insertAdjacentHTML("afterbegin",'<button class="btn ghost" id="cx">다음에 할게요</button>'); $("cx").onclick=()=>{ $("veil").classList.remove("on"); }; } };
 
 function stv(){
   let html=`<div class="kicker">Saint-Vincent Tournante</div><h2 id="shTitle">볼네의 아침, 깃발 행렬이 출발해요</h2>
@@ -1182,7 +1182,7 @@ function harv(){
   let pos=0,dir=1,tries=0,best=0,raf;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const needle=$("needle");
-  function step(){pos+=dir*(reduce?0.6:1.4);if(pos>=100||pos<=0)dir*=-1;needle.style.left=pos+"%";raf=requestAnimationFrame(step);}
+  function step(){if(!needle.isConnected)return;pos+=dir*(reduce?0.6:1.4);if(pos>=100||pos<=0)dir*=-1;needle.style.left=pos+"%";raf=requestAnimationFrame(step);}
   raf=requestAnimationFrame(step);
   $("cut").onclick=()=>{
     tries++; const inZone=pos>=45&&pos<=62; const near=pos>=38&&pos<=70;
