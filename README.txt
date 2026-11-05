@@ -1,5 +1,7 @@
 부르고뉴 와인 여권 · 전체 파일 (2026년 11월 5일 기준)
 
+07_figma_prototype   Figma 프로토타입을 자동으로 만드는 플러그인 (사용법.txt 참고 · 테스트 시작점 포함)
+
 06_final_demo   최종 데모 v1.0 (모바일 · 웹 HTML, audio · photos 폴더, 열어보기.txt) ← 시연용은 이 폴더
 
 01_demo
