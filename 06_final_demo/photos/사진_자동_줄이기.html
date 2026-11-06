@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사진 자동 줄이기</title>
+<style>
+:root{--lime:#eee8da;--card:#f8f4ea;--ink:#241e1a;--pinot:#8c2a3a;--glaze:#357a5b;--ochre:#ecb52a;--muted:#6c665b;--line:#d8cfbd}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--lime);color:var(--ink);font:15px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+.drop{border:2.5px dashed var(--ink);border-radius:22px;background:var(--card);padding:28px 16px;text-align:center;cursor:pointer}
+.drop.on{background:#fff3cf}
+.drop b{font-size:17px;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;margin:14px 0;align-items:center}
+.opts label{display:flex;gap:6px;align-items:center}
+select,button,input{font:inherit}
+select{padding:5px 8px;border-radius:10px;border:1.5px solid var(--ink);background:#fff}
+.btn{border:none;border-radius:999px;padding:10px 18px;font-weight:700;background:var(--ink);color:var(--lime);cursor:pointer}
+.btn.red{background:var(--pinot);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.sum{margin-left:auto;color:var(--muted);font-size:14px}
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:180px 1fr;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px}
+.it canvas{width:180px;height:120px;border-radius:12px;border:1.5px solid var(--ink);background:#e7dfcc;display:block}
+.it .nm{font-weight:700;overflow-wrap:anywhere}
+.it .meta{font-size:13px;color:var(--muted)}
+.it .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;align-items:center}
+.warn{color:var(--pinot);font-size:13px;font-weight:700}
+.ok{color:var(--glaze);font-size:13px;font-weight:700}
+.x{margin-left:auto;background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)}
+details{margin-top:22px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px 14px}
+summary{font-weight:700;cursor:pointer}
+.miss{columns:2;font-size:13px;margin:8px 0 0;padding-left:18px}
+.help{font-size:14px;color:var(--muted)}
+.help li{margin:3px 0}
+@media (max-width:600px){.it{grid-template-columns:1fr}.it canvas{width:100%;height:auto;aspect-ratio:3/2}.miss{columns:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>사진 자동 줄이기</h1>
+  <p class="sub">부르고뉴 와인 여권 · 사진을 앱 규격(3:2, 가로 1200px, JPG)으로 맞춰 photos 폴더용 파일로 만들어요. 사진은 이 컴퓨터 밖으로 나가지 않아요.</p>
+
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="사진 고르기">
+    <b>사진을 여기에 끌어다 놓거나 눌러서 고르세요</b>
+    <span class="help">여러 장 한 번에 · JPG · PNG · WEBP (아이폰 HEIC는 Safari에서 열거나 JPG로 바꿔 주세요)</span>
+  </div>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+
+  <div class="opts">
+    <label>크기 <select id="size"><option value="1200">가로 1200px (권장)</option><option value="1600">가로 1600px (큰 화면용)</option><option value="900">가로 900px (가볍게)</option></select></label>
+    <label>파일 크기 목표 <select id="target"><option value="250">250KB 이하 (권장)</option><option value="180">180KB 이하</option><option value="400">400KB 이하</option></select></label>
+    <label><input type="checkbox" id="keepRatio"> 3:2로 자르지 않기</label>
+  </div>
+
+  <div class="bar">
+    <button class="btn red" id="saveDir" disabled>photos 폴더에 저장</button>
+    <button class="btn" id="saveZip" disabled>zip으로 받기</button>
+    <button class="btn ghost" id="clear" disabled>모두 지우기</button>
+    <span class="sum" id="sum">사진 0장</span>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <details id="missWrap">
+    <summary>아직 없는 사진 <span id="missN"></span></summary>
+    <ul class="miss" id="miss"></ul>
+  </details>
+
+  <details>
+    <summary>사용법</summary>
+    <ol class="help">
+      <li>사진을 끌어다 놓아요. 파일 이름이 키 이름(예: <b>village_beaune.jpg</b>)이면 자동으로 맞춰지고, 아니면 「어디에 쓸 사진」에서 골라요.</li>
+      <li>작은 미리보기를 보고 잘리는 위치가 어색하면 「자르는 위치」를 바꿔요. 앱에서는 가운데를 기준으로 양옆이 조금 더 잘릴 수 있어요.</li>
+      <li>「photos 폴더에 저장」을 누르고 앱의 <b>photos</b> 폴더를 고르면 키 이름.jpg로 바로 저장돼요 (Chrome · Edge). 다른 브라우저는 「zip으로 받기」 후 압축을 풀어 photos 폴더에 넣어요.</li>
+      <li>위치 정보(GPS) 같은 사진 속 정보는 저장할 때 지워져요.</li>
+      <li>가로 1200px보다 작은 사진은 늘리지 않고 그대로 써요. 화면에서 흐릴 수 있으니 큰 사진을 권장해요.</li>
+      <li>사진 출처와 라이선스는 엑셀 「사진 수집 목록」의 「출처 · 라이선스」 칸에 적어 주세요.</li>
+    </ol>
+  </details>
+</div>
+<script>
+const KEYS = [["welcome", "안내 1장 · 황금 언덕", "1순위 · 꼭 사진으로 (안내 카드)"], ["monks", "안내 3장 · 수도사의 돌담", "1순위 · 꼭 사진으로 (안내 카드)"], ["city_dijon", "주요 도시 · 디종", "1순위 · 꼭 사진으로 (안내 카드)"], ["city_beaune", "주요 도시 · 본", "1순위 · 꼭 사진으로 (안내 카드)"], ["city_nuits", "주요 도시 · 뉘생조르주", "1순위 · 꼭 사진으로 (안내 카드)"], ["city_chablis", "주요 도시 · 샤블리", "1순위 · 꼭 사진으로 (안내 카드)"], ["city_chalon", "주요 도시 · 샬롱쉬르손", "1순위 · 꼭 사진으로 (안내 카드)"], ["city_macon", "주요 도시 · 마콩", "1순위 · 꼭 사진으로 (안내 카드)"], ["know_hoteldieu", "꼭 알아야 할 것 · 오텔 디유", "1순위 · 꼭 사진으로 (안내 카드)"], ["know_auction", "꼭 알아야 할 것 · 오스피스 경매", "1순위 · 꼭 사진으로 (안내 카드)"], ["know_tastevin", "꼭 알아야 할 것 · 타스트뱅", "1순위 · 꼭 사진으로 (안내 카드)"], ["know_kir", "꼭 알아야 할 것 · 키르", "1순위 · 꼭 사진으로 (안내 카드)"], ["taste_mustard", "특산품 · 머스터드", "1순위 · 꼭 사진으로 (안내 카드)"], ["taste_cassis", "특산품 · 크렘 드 카시스", "1순위 · 꼭 사진으로 (안내 카드)"], ["taste_epoisses", "특산품 · 에푸아스 치즈", "1순위 · 꼭 사진으로 (안내 카드)"], ["taste_charolais", "특산품 · 샤롤레 소고기", "1순위 · 꼭 사진으로 (안내 카드)"], ["taste_bresse", "특산품 · 브레스 닭", "1순위 · 꼭 사진으로 (안내 카드)"], ["taste_pain", "특산품 · 팽 데피스", "1순위 · 꼭 사진으로 (안내 카드)"], ["taste_truffe", "특산품 · 트뤼프", "1순위 · 꼭 사진으로 (안내 카드)"], ["village_chablis", "마을 · 샤블리", "1순위 · 마을 화면 대표 사진 15곳"], ["village_dijon", "마을 · 디종", "1순위 · 마을 화면 대표 사진 15곳"], ["village_gevrey", "마을 · 주브레샹베르탱", "1순위 · 마을 화면 대표 사진 15곳"], ["village_chambolle", "마을 · 샹볼뮈지니", "1순위 · 마을 화면 대표 사진 15곳"], ["village_vougeot", "마을 · 부조", "1순위 · 마을 화면 대표 사진 15곳"], ["village_vosne", "마을 · 본로마네", "1순위 · 마을 화면 대표 사진 15곳"], ["village_nuits", "마을 · 뉘생조르주", "1순위 · 마을 화면 대표 사진 15곳"], ["village_aloxe", "마을 · 알록스코르통", "1순위 · 마을 화면 대표 사진 15곳"], ["village_beaune", "마을 · 본", "1순위 · 마을 화면 대표 사진 15곳"], ["village_pommard", "마을 · 포마르", "1순위 · 마을 화면 대표 사진 15곳"], ["village_volnay", "마을 · 볼네", "1순위 · 마을 화면 대표 사진 15곳"], ["village_meursault", "마을 · 뫼르소", "1순위 · 마을 화면 대표 사진 15곳"], ["village_puligny", "마을 · 퓔리니몽라셰", "1순위 · 마을 화면 대표 사진 15곳"], ["village_mercurey", "마을 · 메르퀴레", "1순위 · 마을 화면 대표 사진 15곳"], ["village_pouilly", "마을 · 푸이퓌세", "1순위 · 마을 화면 대표 사진 15곳"], ["climats", "안내 2장 · 클리마", "2순위 · 있으면 좋음"], ["grapes", "안내 4장 · 두 품종", "2순위 · 있으면 좋음"], ["weather_spring", "안내 7장 · 봄", "2순위 · 있으면 좋음"], ["weather_summer", "안내 7장 · 여름", "2순위 · 있으면 좋음"], ["weather_autumn", "안내 7장 · 가을", "2순위 · 있으면 좋음"], ["weather_winter", "안내 7장 · 겨울", "2순위 · 있으면 좋음"], ["tips", "안내 8장 · 방문 팁", "2순위 · 있으면 좋음"], ["know_domaine", "꼭 알아야 할 것 · 도멘과 메종", "2순위 · 있으면 좋음"], ["know_monopole", "꼭 알아야 할 것 · 모노폴", "2순위 · 있으면 좋음"]];
+const $ = id => document.getElementById(id);
+const items = [];
+let seq = 0;
+const LABEL = Object.fromEntries(KEYS.map(k => [k[0], k[1]]));
+const keyOptions = sel => '<option value="">어디에 쓸 사진? (골라 주세요)</option>' +
+  [...new Set(KEYS.map(k => k[2]))].map(g => `<optgroup label="${g}">` + KEYS.filter(k => k[2] === g).map(([k, l]) => `<option value="${k}"${k === sel ? " selected" : ""}>${k}.jpg · ${l}</option>`).join("") + "</optgroup>").join("");
+const FOCUS = [["c", "가운데"], ["t", "위쪽"], ["b", "아래쪽"], ["l", "왼쪽"], ["r", "오른쪽"]];
+function guessKey(name) {
+  const base = name.replace(/\.[^.]+$/, "").toLowerCase().trim().replace(/[\s-]+/g, "_");
+  if (LABEL[base]) return base;
+  const hit = KEYS.find(([k]) => base.includes(k));
+  return hit ? hit[0] : "";
+}
+function kb(n) { return n < 1024 * 1024 ? Math.round(n / 1024) + "KB" : (n / 1048576).toFixed(1) + "MB"; }
+
+async function decode(file) {
+  try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch (e) {
+    return await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("열 수 없는 사진")); im.src = URL.createObjectURL(file); });
+  }
+}
+function cropBox(w, h, focus, keep) {
+  if (keep) return [0, 0, w, h];
+  const R = 3 / 2;
+  if (w / h > R) { const cw = Math.round(h * R), x = focus === "l" ? 0 : focus === "r" ? w - cw : Math.round((w - cw) / 2); return [x, 0, cw, h]; }
+  const ch = Math.round(w / R), y = focus === "t" ? 0 : focus === "b" ? h - ch : Math.round((h - ch) / 2); return [0, y, w, ch];
+}
+function toBlob(c, q) { return new Promise(r => c.toBlob(r, "image/jpeg", q)); }
+async function render(it) {
+  const keep = $("keepRatio").checked, maxW = +$("size").value, target = +$("target").value * 1024;
+  const [sx, sy, sw, sh] = cropBox(it.w, it.h, it.focus, keep);
+  const W = Math.min(maxW, sw), H = Math.round(sh * W / sw);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  g.drawImage(it.bmp, sx, sy, sw, sh, 0, 0, W, H);
+  let q = 0.82, b = await toBlob(c, q);
+  while (b.size > target && q > 0.55) { q -= 0.06; b = await toBlob(c, q); }
+  it.out = b; it.ow = W; it.oh = H; it.q = q;
+  const p = it.el.querySelector("canvas"), pg = p.getContext("2d");
+  p.width = 360; p.height = Math.round(360 * H / W); pg.drawImage(c, 0, 0, p.width, p.height);
+  p.style.aspectRatio = W + "/" + H;
+  draw(it);
+}
+function draw(it) {
+  const dup = it.key && items.filter(x => x.key === it.key).length > 1;
+  const small = Math.min(it.w, it.h * 1.5) < 1200;
+  it.el.querySelector(".meta").textContent = `원본 ${it.w}×${it.h} · ${kb(it.file.size)}  →  ${it.ow || "…"}×${it.oh || "…"} · ${it.out ? kb(it.out.size) : "…"}`;
+  it.el.querySelector(".st").innerHTML = !it.key ? '<span class="warn">어디에 쓸 사진인지 골라 주세요</span>'
+    : dup ? '<span class="warn">같은 키의 사진이 여러 장이에요 · 마지막 것이 저장돼요</span>'
+    : small ? `<span class="warn">작은 사진이라 화면에서 흐릴 수 있어요</span> · 저장 이름 <b>${it.key}.jpg</b>`
+    : `<span class="ok">준비 완료</span> · 저장 이름 <b>${it.key}.jpg</b>`;
+  summary();
+}
+function summary() {
+  const ready = items.filter(x => x.key && x.out);
+  const total = ready.reduce((a, x) => a + x.out.size, 0);
+  $("sum").textContent = `사진 ${items.length}장 · 저장 가능 ${ready.length}장 · 합계 ${kb(total)}`;
+  $("saveDir").disabled = $("saveZip").disabled = !ready.length; $("clear").disabled = !items.length;
+  const have = new Set(ready.map(x => x.key));
+  const miss = KEYS.filter(([k]) => !have.has(k));
+  $("missN").textContent = `(${miss.length}/${KEYS.length})`;
+  $("miss").innerHTML = miss.map(([k, l]) => `<li><b>${k}.jpg</b> ${l}</li>`).join("");
+}
+async function add(files) {
+  for (const file of files) {
+    if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|heic|heif|avif)$/i.test(file.name)) continue;
+    const it = { id: ++seq, file, key: guessKey(file.name), focus: "c" };
+    const el = document.createElement("div"); el.className = "it"; it.el = el;
+    el.innerHTML = `<canvas width="360" height="240" aria-label="미리보기"></canvas><div>
+      <div class="row"><span class="nm"></span><button class="x" title="빼기" aria-label="이 사진 빼기">×</button></div>
+      <div class="meta">여는 중…</div>
+      <div class="row"><select class="key" aria-label="어디에 쓸 사진">${keyOptions(it.key)}</select>
+        <select class="fc" aria-label="자르는 위치">${FOCUS.map(([v, t]) => `<option value="${v}">자르는 위치 · ${t}</option>`).join("")}</select></div>
+      <div class="row st"></div></div>`;
+    el.querySelector(".nm").textContent = file.name;
+    el.querySelector(".key").onchange = e => { it.key = e.target.value; items.forEach(draw); };
+    el.querySelector(".fc").onchange = e => { it.focus = e.target.value; render(it); };
+    el.querySelector(".x").onclick = () => { items.splice(items.indexOf(it), 1); el.remove(); items.forEach(draw); summary(); };
+    $("list").appendChild(el); items.push(it);
+    try { it.bmp = await decode(file); it.w = it.bmp.width; it.h = it.bmp.height; await render(it); }
+    catch (e) { el.querySelector(".meta").textContent = "이 사진은 열 수 없어요. JPG로 바꿔서 다시 넣어 주세요."; }
+  }
+  items.forEach(draw);
+}
+function readyFiles() { const m = new Map(); items.forEach(x => { if (x.key && x.out) m.set(x.key + ".jpg", x.out); }); return [...m]; }
+
+/* ---- zip (store, no compression: JPG is already compressed) ---- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)), dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate());
+  for (const [name, blob] of files) {
+    const data = new Uint8Array(await blob.arrayBuffer()), nm = enc.encode(name), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(h, nm, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cen.push(c, nm); off += 30 + nm.length + data.length;
+  }
+  const cs = cen.reduce((a, x) => a + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, e], { type: "application/zip" });
+}
+$("saveZip").onclick = async () => {
+  const z = await makeZip(readyFiles()), a = document.createElement("a");
+  a.href = URL.createObjectURL(z); a.download = "photos.zip"; document.body.appendChild(a); a.click(); a.remove();
+};
+$("saveDir").onclick = async () => {
+  if (!window.showDirectoryPicker) { alert("이 브라우저는 폴더 저장을 지원하지 않아요. 「zip으로 받기」를 써 주세요. (Chrome · Edge에서는 폴더에 바로 저장돼요)"); return; }
+  try {
+    const dir = await window.showDirectoryPicker({ mode: "readwrite" }); let n = 0;
+    for (const [name, blob] of readyFiles()) { const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(blob); await w.close(); n++; }
+    alert(`${dir.name} 폴더에 ${n}장을 저장했어요. 같은 이름의 사진은 새것으로 바뀌었어요.`);
+  } catch (e) { if (e.name !== "AbortError") alert("저장하지 못했어요: " + e.message); }
+};
+$("clear").onclick = () => { items.length = 0; $("list").innerHTML = ""; summary(); };
+["size", "target", "keepRatio"].forEach(id => $(id).onchange = () => items.forEach(it => it.bmp && render(it)));
+const drop = $("drop");
+drop.onclick = () => $("file").click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
+$("file").onchange = e => { add([...e.target.files]); e.target.value = ""; };
+["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("on"); }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("on"); }));
+drop.addEventListener("drop", e => add([...e.dataTransfer.files]));
+window.addEventListener("dragover", e => e.preventDefault()); window.addEventListener("drop", e => e.preventDefault());
+summary();
+</script>
+</body>
+</html>
