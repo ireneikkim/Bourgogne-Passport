@@ -495,10 +495,48 @@ button.m.done{cursor:default}
 button.m:focus-visible{outline:3px solid var(--ochre);outline-offset:1px}
 .appbar .m{padding:6px 0 10px}
 
+/* web cover (same look as the mobile splash) */
+.splash{position:fixed;inset:0;z-index:60;background:var(--ink);color:var(--limestone);display:flex;flex-direction:column;transition:opacity .4s,transform .4s}
+.splash[hidden]{display:none}
+.splash.gone{opacity:0;transform:scale(1.04);pointer-events:none}
+.tiles.big{height:16px;flex:none;background-size:16px 16px;border-bottom:3px solid var(--ochre)}
+.tiles.big::after{background-size:16px 16px}
+.splash-in{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 26px 30px;overflow:auto;width:100%;max-width:460px;margin:0 auto;box-sizing:border-box}
+.seal{width:118px;height:118px;margin-top:56px;flex:none;border-radius:50%;background:var(--limestone);border:4px solid #ecb52a;display:grid;place-items:center;padding:16px;box-sizing:border-box;animation:thunk .7s cubic-bezier(.3,1.6,.5,1)}
+.seal .ic{width:100%;height:100%}
+.splash small{font-family:var(--display);font-style:italic;font-size:19px;color:#ecb52a;margin-top:14px}
+.splash h1{font-family:var(--ko-serif);font-size:34px;line-height:1.2;margin:4px 0 8px}
+.splash p{font-size:14px;color:#cfc7b6;margin:0}
+.ob{min-height:150px;margin:14px 0 12px;display:grid;gap:10px;align-content:start;width:100%}
+.obc{display:flex;gap:12px;align-items:center;text-align:left;background:#2f2a25;border:1.5px solid #463f37;border-radius:20px;padding:12px;animation:up .3s ease-out}
+.obc .ic{width:54px;height:54px;flex:none;background:var(--limestone);border-radius:50%;padding:7px;box-sizing:border-box}
+.obc b{display:block;font-family:var(--ko-serif);font-size:16px;color:#fff}
+.obc span{font-size:13px;color:#cfc7b6}
+.dots{display:flex;gap:6px;margin-top:18px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#55504a}
+.dots i.on{background:var(--ochre);width:20px;border-radius:4px}
+.splash .link{background:none;border:none;color:#cfc7b6;margin-top:4px;font-size:13px;padding:8px;cursor:pointer}
+.splash .btn.wide{width:100%;padding:13px 16px;cursor:pointer}
+.splash .btn.red{background:#f8f4ea;color:var(--pinot);box-shadow:0 4px 0 #5a1d2a}
+@media (min-height:760px){.seal{margin-top:12vh}}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<section class="splash" id="splash" hidden aria-label="부르고뉴 와인 여권 시작 화면">
+  <div class="tiles big" aria-hidden="true"></div>
+  <div class="splash-in">
+    <div class="seal" id="seal"></div>
+    <small>Passeport des Climats</small>
+    <h1>부르고뉴<br>와인 여권</h1>
+    <p>1년 12달, 그랑크뤼 길을 따라<br>마을과 축제와 식탁을 여행해요.</p>
+    <div class="dots" id="obDots"></div>
+    <div class="ob" id="ob"></div>
+    <button class="btn red wide" id="obNext">다음</button>
+    <button class="link" id="obSkip">건너뛰기</button>
+  </div>
+</section>
 <div class="tiles" aria-hidden="true"></div>
 <div class="wrap">
   <header class="top">
@@ -1309,7 +1347,7 @@ function showTab(t){
 }
 $("tabMap").onclick=()=>showTab("map");
 $("tabPass").onclick=()=>showTab("pass");
-$("reset").onclick=()=>{S=fresh();render();showTab("map");};
+$("reset").onclick=()=>{ openMenu(); $("mnuReset").querySelector("[data-go]").click(); };
 $("veil").addEventListener("click",e=>{ if(e.target.id==="veil" && !S._lock){ /* keep sheets modal to protect turn flow */ }});
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && $("veil").classList.contains("on") && $("cx")){ $("veil").classList.remove("on"); }});
 
@@ -1797,8 +1835,25 @@ function guidePhoto(st){ if(NO_PHOTO.has(st.k)) return ""; const key=st.k==="wea
   return (GUIDE_PHOTOS[key]||GUIDE_PHOTOS[st.k]&&st.k!=="weather"&&GUIDE_PHOTOS[st.k])||`photos/${key}.${PHOTO_EXT}`; }
 function vPhoto(k){ const v=V[k]; return `<figure class="vphoto" hidden><img src="photos/village_${k}.${PHOTO_EXT}" alt="${v.ko} 풍경" onload="this.parentNode.hidden=false" onerror="this.parentNode.remove()"></figure>`; }
 
+/* ---------- web cover screen (same as mobile splash) ---------- */
+const OB=[
+ [["roof","1년, 12달의 여행","한 달에 한두 곳씩 마을을 골라 여권에 스탬프를 모아요."],["chardonnay","15개 와인 마을","샤블리부터 마코네까지. 한 달에 두 곳까지 갈 수 있어서 15곳을 모두 모을 수 있어요."]],
+ [["escargot","현지 식탁 페어링","에스카르고, 에푸아스 같은 요리 중 마을 와인과 어울리는 것을 맞혀요."],["epoisses","내 식탁 컬렉션","맞힌 요리가 식탁에 하나씩 올라가요."]],
+ [["stvincent","그 달에만 열리는 축제","생 뱅상 행렬, 수확, 클로 드 부조 음악회에 참가해요."],["barrel","오스피스 드 본 경매","11월엔 촛불 경매에 직접 입찰해 보세요."]]
+];
+let obi=0;
+function drawOb(){
+  $("ob").innerHTML=OB[obi].map(([ic,b,t])=>`<div class="obc">${icon(ic)}<div><b>${b}</b><span>${t}</span></div></div>`).join("");
+  $("obDots").innerHTML=OB.map((_,i)=>`<i class="${i===obi?'on':''}"></i>`).join("");
+  $("obNext").textContent=obi<OB.length-1?"다음":"여행 시작하기";
+}
+function closeSplash(){ $("splash").classList.add("gone"); S.started=true; save(); setTimeout(()=>$("splash").hidden=true,420); if(!S.guided) openGuide("info",null,"first"); }
+$("obNext").onclick=()=>{ if(obi<OB.length-1){obi++;drawOb();} else closeSplash(); };
+$("obSkip").onclick=closeSplash;
+$("seal").innerHTML=icon("roof"); drawOb();
+
 /* ---------- global menu: cover, jump to any section, reset (reachable from every screen) ---------- */
-const MOBILE=!!document.getElementById("splash");
+const MOBILE=!!document.querySelector(".tabbar");
 const MENU_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const JUMPS=[
  ["guide","부르고뉴 알기","roof"],["map","와인 지도","climats"],["trip","부르고뉴 가는 길","church"],
@@ -1842,7 +1897,6 @@ function hideOverlays(){
   const v=$("veil"); if(v&&v.classList.contains("on")) v.classList.remove("on");
 }
 function showCover(){
-  if(!MOBILE){ openGuide("info",null,"view"); return; }
   const sp=$("splash"); obi=0; drawOb(); sp.hidden=false; sp.classList.remove("gone"); const sb=$("obSkip"); sb&&sb.focus();
 }
 function goTo(k){
@@ -1861,7 +1915,7 @@ function resetGame(){
   closeMenu(); hideOverlays();
   S=fresh(); GD.ox={}; GD.sl=0; GD.deck="main"; save(); render();
   if(MOBILE){ showTab("Map"); showCover(); }
-  else { showTab("map"); window.scrollTo(0,0); openGuide("info",null,"first"); }
+  else { showTab("map"); window.scrollTo(0,0); showCover(); }
 }
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-menu-open]")){ e.preventDefault(); openMenu(); return; }
@@ -1995,7 +2049,8 @@ function start(d){
   let stored=null; try{stored=JSON.parse(localStorage.getItem("bgpass")||"null");}catch(e){}
   load(d&&d.month!==undefined?d:stored);
   render();
-  if(!S.guided) openGuide("info",null,"first");
+  if(!S.started){ obi=0; drawOb(); $("splash").hidden=false; }
+  else if(!S.guided) openGuide("info",null,"first");
 }
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
