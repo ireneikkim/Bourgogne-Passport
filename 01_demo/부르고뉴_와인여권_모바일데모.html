@@ -1432,7 +1432,7 @@ let GD={tab:"info",view:"all",k:null,mode:"view",ret:null,sl:0,se:"summer",gr:3,
 
 /* ---- story-style guide: one illustrated scene per screen ---- */
 /* 사진으로 바꾸고 싶으면 HTML 파일 옆 photos 폴더에 사진을 넣고 파일 이름을 적으세요. 비워 두면 일러스트가 보여요. 예: welcome:"photos/welcome.jpg" */
-const GUIDE_PHOTOS={welcome:"",climats:"",monks:"",grapes:"",slope:"",grades:"",weather:"",tips:"",
+const GUIDE_PHOTOS={welcome:"",climats:"",monks:"",grapes:"",slope:"",grades:"",weather:"",weather_spring:"",weather_summer:"",weather_autumn:"",weather_winter:"",tips:"",
  city_dijon:"",city_beaune:"",city_nuits:"",city_chablis:"",city_chalon:"",city_macon:"",
  know_hoteldieu:"",know_auction:"",know_tastevin:"",know_domaine:"",know_monopole:"",know_kir:"",
  taste_mustard:"",taste_cassis:"",taste_epoisses:"",taste_charolais:"",taste_bresse:"",taste_pain:"",taste_truffe:""};
@@ -1673,7 +1673,7 @@ function menuHTML(){
 function storyHTML(){
   if(GD.menu) return menuHTML();
   const D=DECKS[GD.deck],L=D.list,i=GD.sl,st=L[i],last=i===L.length-1,main=GD.deck==="main";
-  const photo=GUIDE_PHOTOS[st.k];
+  const photo=(st.k==="weather"&&GUIDE_PHOTOS["weather_"+GD.se])||GUIDE_PHOTOS[st.k];
   const txt=typeof st.text==="function"?st.text():st.text||"";
   let extra="";
   if(st.chips) extra=`<div class="st-chips">${st.chips.map(c=>`<span>${c}</span>`).join("")}</div>`;
