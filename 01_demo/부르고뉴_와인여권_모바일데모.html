@@ -524,6 +524,36 @@ body{display:grid;place-items:center;background:#2a2723}
 .vphoto img{width:100%;height:100%;object-fit:cover;display:block}
 .st-scene img{opacity:0;transition:opacity .25s}
 .st-scene img.ok{opacity:1}
+/* global menu */
+.mnu{position:fixed;inset:0;z-index:80;background:rgba(29,27,24,.55);display:flex;align-items:flex-end;justify-content:center}
+.mnu[hidden]{display:none}
+.mnu-panel{width:100%;max-width:560px;max-height:92%;display:flex;flex-direction:column;background:var(--limestone);border-radius:28px 28px 0 0;overflow:hidden;animation:up .28s ease-out}
+.mnu-panel .tiles{flex:none;height:14px;background-size:14px 14px;border-bottom-width:2px}
+.mnu-panel .tiles::after{background-size:14px 14px}
+.mnu-top{display:flex;justify-content:space-between;align-items:flex-end;padding:10px 16px 4px}
+.mnu-top small{display:block;font-family:var(--display);font-style:italic;font-size:15px;color:var(--pinot)}
+.mnu-top h2{margin:0;font-family:var(--ko-serif);font-size:23px}
+.mnu-body{overflow-y:auto;padding:2px 16px calc(18px + env(safe-area-inset-bottom))}
+.mnu-now{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.mnu-h{font-size:12px;font-weight:700;color:var(--glaze);letter-spacing:.08em;margin:14px 0 6px}
+.mnu-big{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:10px 12px;color:var(--ink);box-shadow:4px 4px 0 var(--ochre);min-height:44px}
+.mnu-big .ic{width:44px;height:44px;flex:none;background:#fff;border:1.5px solid var(--ink);border-radius:50%;padding:5px}
+.mnu-big b{display:block;font-family:var(--ko-serif);font-size:16px}
+.mnu-big small{font-size:12.5px;color:var(--muted)}
+.mnu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mnu-grid button{display:flex;align-items:center;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px;color:var(--ink);font-weight:700;font-size:13.5px;min-height:48px;box-shadow:0 3px 0 var(--line)}
+.mnu-grid .ic{width:32px;height:32px;flex:none;background:#fff;border-radius:50%;border:1px solid var(--line);padding:3px}
+.mnu-reset{width:100%;min-height:46px;border-radius:999px;border:1.5px solid var(--pinot);background:transparent;color:var(--pinot);font-weight:700;font-size:14px}
+.mnu-confirm{background:#f5e3e3;border:1.5px solid var(--pinot);border-radius:18px;padding:12px}
+.mnu-confirm p{margin:0;font-size:13.5px;line-height:1.55}
+.mnu-confirm .row{margin-top:10px}
+.tb-menu svg{width:24px;height:24px}
+.gd-top{gap:8px}
+.gd-menu{margin-left:auto}
+.gd-menu svg{width:20px;height:20px}
+.sheet{position:relative}
+.sh-menu{position:absolute;right:12px;top:30px;z-index:2;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0}
+.sh-menu svg{width:20px;height:20px}
 
 html,body{word-break:keep-all;overflow-wrap:break-word}
 h1,h2,h3,.tag,.kicker,.st-txt h3,.mn-head h3,.event h2{text-wrap:balance}
@@ -1884,6 +1914,85 @@ const NO_PHOTO=new Set(["grades","slope","trip_depart","trip_france","trip_bourg
 function guidePhoto(st){ if(NO_PHOTO.has(st.k)) return ""; const key=st.k==="weather"?"weather_"+GD.se:st.k;
   return (GUIDE_PHOTOS[key]||GUIDE_PHOTOS[st.k]&&st.k!=="weather"&&GUIDE_PHOTOS[st.k])||`photos/${key}.${PHOTO_EXT}`; }
 function vPhoto(k){ const v=V[k]; return `<figure class="vphoto" hidden><img src="photos/village_${k}.${PHOTO_EXT}" alt="${v.ko} 풍경" onload="this.parentNode.hidden=false" onerror="this.parentNode.remove()"></figure>`; }
+
+/* ---------- global menu: cover, jump to any section, reset (reachable from every screen) ---------- */
+const MOBILE=!!document.getElementById("splash");
+const MENU_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const JUMPS=[
+ ["guide","부르고뉴 알기","roof"],["map","와인 지도","climats"],["trip","부르고뉴 가는 길","church"],
+ ["cities","주요 도시","palace"],["know","꼭 알아야 할 것","tastevin"],["taste","꼭 맛볼 특산품","epoisses"],
+ ["tab:map","여행 지도","village"],["tab:cal","행사 일정","stvincent"],["tab:pass","내 여권","book"],["tab:table","내 식탁","escargot"]];
+(function buildMenu(){
+  const host=MOBILE?document.querySelector(".screen"):document.body;
+  const m=document.createElement("section");m.id="appMenu";m.className="mnu";m.hidden=true;m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-labelledby","mnuTitle");
+  m.innerHTML=`<div class="mnu-panel"><div class="tiles thin" aria-hidden="true"></div>
+   <header class="mnu-top"><div><small>Menu</small><h2 id="mnuTitle">메뉴</h2></div><button class="gd-x" id="mnuClose" aria-label="메뉴 닫기">×</button></header>
+   <div class="mnu-body">
+    <p class="mnu-now" id="mnuNow"></p>
+    <div class="mnu-h">처음으로</div>
+    <div class="mnu-row"><button class="mnu-big" data-go="cover">${icon("roof")}<span><b>커버 화면 보기</b><small>시작 화면부터 다시 보기 · 기록은 그대로</small></span></button></div>
+    <div class="mnu-h">바로 가기</div>
+    <div class="mnu-grid">${JUMPS.map(([k,t,ic])=>`<button data-go="${k}">${icon(ic)}<span>${t}</span></button>`).join("")}</div>
+    <div class="mnu-h">게임</div>
+    <div id="mnuReset"><button class="mnu-reset" data-go="reset-ask">게임 처음부터 다시</button></div>
+   </div></div>`;
+  host.appendChild(m);
+  // entry points
+  if(MOBILE){ const nav=document.querySelector(".tabbar"); const b=document.createElement("button"); b.className="tb tb-menu"; b.setAttribute("data-menu-open",""); b.setAttribute("aria-label","메뉴 열기"); b.innerHTML=MENU_ICON+"<span>메뉴</span>"; nav.appendChild(b); nav.style.gridTemplateColumns="repeat(5,1fr)"; }
+  else { const c=document.querySelector('.res [data-guide="info"]'); if(c){ c.removeAttribute("data-guide"); c.setAttribute("data-menu-open",""); c.setAttribute("aria-label","메뉴 열기"); c.textContent="☰ 메뉴"; } }
+  const gt=document.querySelector("#guide .gd-top"); if(gt){ const b=document.createElement("button"); b.className="gd-x gd-menu"; b.setAttribute("data-menu-open",""); b.setAttribute("aria-label","메뉴 열기"); b.innerHTML=MENU_ICON; gt.insertBefore(b, $("gdClose")); }
+})();
+function sheetMenuBtn(){ const sh=$("sheet"); if(!sh||sh.querySelector(".sh-menu")) return; const b=document.createElement("button"); b.className="sh-menu"; b.setAttribute("data-menu-open",""); b.setAttribute("aria-label","메뉴 열기"); b.innerHTML=MENU_ICON; sh.prepend(b); }
+{ const _os=openSheet; openSheet=function(h,ic){ _os(h,ic); sheetMenuBtn(); }; }
+let MENU_RET=null;
+function openMenu(){
+  MENU_RET=document.activeElement;
+  const used=typeof usedN==="function"?usedN():0;
+  $("mnuNow").textContent=S.done?"여행을 마쳤어요 · 여권에서 결과를 볼 수 있어요":`지금 ${MONTHS[S.month]} · 스탬프 ${S.stamps.length}개 · 남은 달 ${12-used}개`;
+  $("mnuReset").innerHTML='<button class="mnu-reset" data-go="reset-ask">게임 처음부터 다시</button>';
+  $("appMenu").hidden=false; $("mnuClose").focus();
+}
+function closeMenu(){ $("appMenu").hidden=true; if(MENU_RET&&MENU_RET.focus&&document.body.contains(MENU_RET)) MENU_RET.focus(); }
+function hideOverlays(){
+  try{ voStop(); }catch(e){}
+  if(GD.mode==="first"||GD.mode==="trip"){ S.guided=true; save(); }
+  const g=$("guide"); if(g&&!g.hidden){ GD.mode="view"; GD.deck="main"; GD.menu=false; g.hidden=true; }
+  const v=$("veil"); if(v&&v.classList.contains("on")) v.classList.remove("on");
+}
+function showCover(){
+  if(!MOBILE){ openGuide("info",null,"view"); return; }
+  const sp=$("splash"); obi=0; drawOb(); sp.hidden=false; sp.classList.remove("gone"); const sb=$("obSkip"); sb&&sb.focus();
+}
+function goTo(k){
+  closeMenu(); hideOverlays();
+  if(k==="cover") return showCover();
+  if(k==="guide") return openGuide("info",null,"view");
+  if(k==="map") return openGuide("map",null,"view");
+  if(["trip","cities","know","taste"].includes(k)){ openGuide("info",null,"view"); GD.deck=k; GD.sl=0; GD.menu=false; drawGuide(); $("gdBody").scrollTop=0; return; }
+  if(k.startsWith("tab:")){ const t=k.slice(4);
+    if(MOBILE){ showTab({map:"Map",cal:"Cal",pass:"Pass",table:"Table"}[t]); return; }
+    showTab(t==="map"?"map":t==="cal"?"map":"pass");
+    const target=t==="cal"?document.querySelector(".real"):t==="table"?$("table"):t==="pass"?$("stamps"):$("map");
+    target&&target.scrollIntoView({behavior:"smooth",block:"start"}); return; }
+}
+function resetGame(){
+  closeMenu(); hideOverlays();
+  S=fresh(); GD.ox={}; GD.sl=0; GD.deck="main"; save(); render();
+  if(MOBILE){ showTab("Map"); showCover(); }
+  else { showTab("map"); window.scrollTo(0,0); openGuide("info",null,"first"); }
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-menu-open]")){ e.preventDefault(); openMenu(); return; }
+  if(e.target.closest("#mnuClose")){ closeMenu(); return; }
+  if(e.target.id==="appMenu"){ closeMenu(); return; }
+  const g=e.target.closest("#appMenu [data-go]"); if(!g) return;
+  const k=g.dataset.go;
+  if(k==="reset-ask"){ $("mnuReset").innerHTML='<div class="mnu-confirm"><p><b>정말 처음부터 할까요?</b><br>스탬프, 여행 기록, 식탁, 맛 도감이 모두 지워지고 커버 화면부터 다시 시작해요.</p><div class="row"><button class="btn ghost" data-go="reset-no">취소</button><button class="btn red" data-go="reset-yes">처음부터 다시</button></div></div>'; const y=$("mnuReset").querySelector('[data-go="reset-no"]'); y&&y.focus(); return; }
+  if(k==="reset-no"){ $("mnuReset").innerHTML='<button class="mnu-reset" data-go="reset-ask">게임 처음부터 다시</button>'; return; }
+  if(k==="reset-yes") return resetGame();
+  goTo(k);
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("appMenu").hidden){ e.stopPropagation(); closeMenu(); } },true);
 
 /* ---------- keep foreign names together on one line (mobile) ---------- */
 const NB_TERMS=["라 메종 데 카리아티드", "에스카르고 드 부르고뉴", "그랑 주르 드 부르고뉴", "도멘 드 라 로마네콩티", "도멘 보노 뒤 마르트레", "오스피스 드 본 경매", "부샤르 페르 에 피스", "도멘 프랑수아 라키예", "도멘 마르키 당제르빌", "글로리외즈 드 브레스", "도멘 프랑수아 라브노", "레 트루아 글로리외즈", "도멘 뒤 콩트 아르망", "도멘 드 라 부즈레", "도멘 데 콩트 라퐁", "부르고뉴 공작 궁전", "타블 드 르베르누아", "메종 조제프 페블레", "도멘 로베르 셰비용", "볼네 노트르담 성당", "도멘 미셸 라파르주", "메종 조제프 드루앵", "크레망 드 부르고뉴", "도멘 윌리엄 페브르", "라 타블 드 샹트레", "도멘 브뤼노 클레르", "클로 드 부조 성", "도멘 실뱅 파타유", "샤토 드 라 투르", "도멘 아르망 루소", "도멘 에티엔 소제", "도멘 콩트 스나르", "도멘 샤를 오두앵", "도멘 뱅상 도비사", "오프레 뒤 클로셰", "도멘 드니 모르테", "주브레샹베르탱 성", "생바르텔레미 성당", "마르 드 부르고뉴", "오노레 드 발자크", "생 뱅상 투르낭트", "도멘 자크 카리용", "트루아 글로리외즈", "메종 루이 라투르", "도멘 질렌 바르토", "샤롤레 염소 치즈", "도멘 드 몽티유", "크렘 드 카시스", "도멘 드 쿠르셀", "미식·와인 센터", "메종 라멜루아즈", "오스피스 드 본", "니세포르 니엡스", "도멘 메오카뮈제", "시테 데 클리마", "부르고뉴 트뤼프", "도멘 앙리 구주", "메종 루이 자도", "부르고뉴 트러플", "뮐로 에 프티장", "타스트뱅 기사단", "샤토 드 샤미레", "루아조 데 뒤크", "샤토 드 포마르", "클로 뒤 세드르", "알렉상드르 뒤마", "머스터드 공방", "잠봉 페르실레", "샤롤레 소고기", "시토회 수도사", "라 타블 도트", "에푸아스 치즈", "퐁티니 수도원", "알로스 코르통", "뱅상 투르낭트", "부르고뉴 공작", "윌리엄 프라쇼", "기념사진 명소", "외 앙 뫼레트", "도멘 귀펜에냉", "뵈프 부르기뇽", "뉘 생 조르주", "솔뤼트레 바위", "뮈지크 에 뱅", "도멘 코슈뒤리", "필리프 르 봉", "그랑 오세루아", "그랑크뤼 언덕", "코트 샬로네즈", "부르고뉴 공국", "클뤼니 수도원", "기곤 드 살랭", "시토회 수도원", "프르미에 크뤼", "스타 레스토랑", "도멘 베르타냐", "디종 머스터드", "클로 드 부조", "머스터드 소스", "펠릭스 키르", "도멘 를레브", "와인 저장고", "프랑스 국기", "수도원 성당", "포도밭 전망", "형제회 회원", "화이트 와인", "생산자 이름", "수도원 치즈", "로 데 비뉴", "그랑크뤼 길", "키르 루아얄", "코르통 언덕", "지하 저장고", "시토 수도원", "마을 이야기", "와인 형제회", "미슐랭 스타", "크로크 무슈", "소비뇽 블랑", "르 샤를마뉴", "트뤼프 사냥", "코트 드 뉘", "코트 드 본", "니콜라 롤랭", "그랑크뤼 밭", "도멘 르루아", "와인 경매", "가축 시장", "카브 투어", "와인 센터", "잔 다르크", "깃발 행렬", "염소 치즈", "오트 코트", "오텔 디유", "돌 십자가", "뫼르소 성", "미식 도시", "자선 병원", "그랑 크뤼", "크림 소스", "공작 부인", "레 제프노", "코트 도르", "주변 명소", "점심 잔치", "시토 치즈", "치즈 가게", "자선 경매", "부엉이 길", "본 로마네", "공작 궁전", "르 카르맹", "유약 타일", "미식 복합", "브레스 닭", "와인 축제", "시음 키트", "복합 공간", "키슈 로렌", "국제 미식", "팽 데피스", "화석 토양", "여행 기록", "레 뤼지앵", "가족 도멘", "그랑 주르", "향토 요리", "타일 지붕", "사냥 투어", "샤토 퓌세", "피노 누아", "레드 와인", "제르몰 성", "굴 화석", "시음 잔", "맛 도감", "생 뱅상", "생 로랑", "라 폴레", "돌담 안"];
